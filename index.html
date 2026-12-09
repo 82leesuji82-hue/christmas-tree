@@ -1,0 +1,3313 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>나만의 크리스마스 트리 & 세계 여행</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Pretendard:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold: #fcd34d;
+            --warm-red: #e11d48;
+            --deep-night: #0f172a;
+        }
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: radial-gradient(circle at top, #1e293b 0%, #090d16 100%);
+            color: #f8fafc;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+        .serif-font {
+            font-family: 'Gowun Batang', serif;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(252, 211, 77, 0.35);
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(252, 211, 77, 0.6);
+        }
+
+        /* Animations */
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.4; transform: scale(0.92); filter: drop-shadow(0 0 2px #fde047); }
+            50% { opacity: 1; transform: scale(1.08); filter: drop-shadow(0 0 8px #fef08a); }
+        }
+        @keyframes twinkleAlt {
+            0%, 100% { opacity: 1; filter: drop-shadow(0 0 7px #f43f5e); }
+            50% { opacity: 0.45; filter: drop-shadow(0 0 2px #38bdf8); }
+        }
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.6); }
+            75% { transform: scale(1.06); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        .twinkle-warm {
+            animation: twinkle 2.2s infinite ease-in-out;
+        }
+        .twinkle-color {
+            animation: twinkleAlt 1.8s infinite ease-in-out;
+        }
+        .tree-enter {
+            animation: popIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        .gold-btn {
+            background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+            color: #1e1b4b;
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.35);
+            transition: all 0.2s ease;
+        }
+        .gold-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.55);
+        }
+        .gold-btn:active {
+            transform: translateY(0);
+        }
+        .crimson-btn {
+            background: linear-gradient(135deg, #f43f5e 0%, #be123c 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(225, 29, 72, 0.35);
+            transition: all 0.2s ease;
+        }
+        .crimson-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(225, 29, 72, 0.55);
+        }
+
+        /* Stage Aspect Container */
+        #stage-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 520px;
+            aspect-ratio: 4 / 5;
+            margin: 0 auto;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.14);
+            touch-action: none;
+        }
+
+        .ornament-node {
+            cursor: grab;
+            transition: filter 0.15s ease;
+        }
+        .ornament-node:active {
+            cursor: grabbing;
+        }
+        .ornament-selected {
+            filter: drop-shadow(0 0 8px rgba(253, 224, 71, 0.95));
+        }
+
+        /* Toast notification */
+        #toast-msg {
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <!-- Top Header -->
+    <header class="w-full max-w-6xl mx-auto px-4 pt-4 pb-2 flex flex-wrap items-center justify-between gap-2 z-20">
+        <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-rose-500 to-amber-500 flex items-center justify-center shadow-lg text-xl">
+                🎄
+            </div>
+            <div>
+                <h1 class="text-lg sm:text-xl font-bold tracking-tight text-amber-100 serif-font">나만의 크리스마스 트리</h1>
+                <p class="text-xs text-slate-300">하나뿐인 트리와 설레는 연말 여행지</p>
+            </div>
+        </div>
+
+        <!-- Step Navigation Pills (Free movement between steps) -->
+        <nav id="step-nav" class="flex items-center gap-1 sm:gap-2 bg-slate-900/80 p-1.5 rounded-2xl border border-white/10">
+            <button onclick="goToStep(1)" id="nav-step-1" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all">
+                1. 트리 선택
+            </button>
+            <button onclick="goToStep(2)" id="nav-step-2" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all">
+                2. 장식하기
+            </button>
+            <button onclick="goToStep(3)" id="nav-step-3" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all">
+                3. 여행지 배경
+            </button>
+            <button onclick="goToStep(4)" id="nav-step-4" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all">
+                ✨ 완성 카드
+            </button>
+        </nav>
+
+        <!-- Right Header Utilities: Share & Music -->
+        <div class="flex items-center gap-2">
+            <button onclick="openShareModal()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/40 text-xs sm:text-sm font-semibold text-amber-200 transition shadow">
+                <span>🤝</span>
+                <span>친구와 공유</span>
+            </button>
+            <button id="bgm-btn" onclick="toggleMusic()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl glass-panel hover:bg-white/10 text-xs sm:text-sm font-medium text-amber-200 transition">
+                <span id="bgm-icon">🔇</span>
+                <span id="bgm-label" class="hidden sm:inline">오르골 캐럴 켜기</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content Layout -->
+    <main class="flex-1 w-full max-w-6xl mx-auto px-4 py-3 flex flex-col lg:flex-row items-center lg:items-start justify-center gap-6">
+
+        <!-- LEFT / CENTER: Interactive Tree & World Stage -->
+        <div class="w-full lg:w-1/2 flex flex-col items-center">
+            <div id="stage-wrapper" class="select-none">
+                <!-- Master SVG Scene (Used both for interactive play & high-res PNG export) -->
+                <svg id="scene-svg" viewBox="0 0 600 750" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+                    <defs id="svg-defs">
+                        <!-- Glow Filters -->
+                        <filter id="soft-glow" x="-30%" y="-30%" width="160%" height="160%">
+                            <feGaussianBlur stdDeviation="5" result="blur" />
+                            <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                        </filter>
+                        <filter id="strong-glow" x="-50%" y="-50%" width="200%" height="200%">
+                            <feGaussianBlur stdDeviation="10" result="blur" />
+                            <feMerge>
+                                <feMergeNode in="blur"/>
+                                <feMergeNode in="SourceGraphic"/>
+                            </feMerge>
+                        </filter>
+                        <filter id="drop-shadow" x="-20%" y="-20%" width="140%" height="140%">
+                            <feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#000000" flood-opacity="0.45"/>
+                        </filter>
+
+                        <!-- Classic Green Tree Gradients -->
+                        <linearGradient id="green-layer-1" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#22c55e"/>
+                            <stop offset="50%" stop-color="#15803d"/>
+                            <stop offset="100%" stop-color="#052e16"/>
+                        </linearGradient>
+                        <linearGradient id="green-layer-2" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#16a34a"/>
+                            <stop offset="70%" stop-color="#166534"/>
+                            <stop offset="100%" stop-color="#064e3b"/>
+                        </linearGradient>
+
+                        <!-- Snow White Tree Gradients -->
+                        <linearGradient id="white-layer-1" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#ffffff"/>
+                            <stop offset="55%" stop-color="#e2e8f0"/>
+                            <stop offset="100%" stop-color="#94a3b8"/>
+                        </linearGradient>
+                        <linearGradient id="white-layer-2" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#f8fafc"/>
+                            <stop offset="65%" stop-color="#cbd5e1"/>
+                            <stop offset="100%" stop-color="#64748b"/>
+                        </linearGradient>
+
+                        <!-- Trunk Gradient -->
+                        <linearGradient id="trunk-grad" x1="0" y1="0" x2="1" y2="0">
+                            <stop offset="0%" stop-color="#451a03"/>
+                            <stop offset="45%" stop-color="#78350f"/>
+                            <stop offset="100%" stop-color="#290f02"/>
+                        </linearGradient>
+
+                        <!-- Metallic Ornament Gradients -->
+                        <radialGradient id="ball-red" cx="35%" cy="30%" r="65%">
+                            <stop offset="0%" stop-color="#fda4af"/>
+                            <stop offset="40%" stop-color="#e11d48"/>
+                            <stop offset="100%" stop-color="#881337"/>
+                        </radialGradient>
+                        <radialGradient id="ball-gold" cx="35%" cy="30%" r="65%">
+                            <stop offset="0%" stop-color="#fef9c3"/>
+                            <stop offset="45%" stop-color="#f59e0b"/>
+                            <stop offset="100%" stop-color="#78350f"/>
+                        </radialGradient>
+                        <radialGradient id="ball-silver" cx="35%" cy="30%" r="65%">
+                            <stop offset="0%" stop-color="#ffffff"/>
+                            <stop offset="45%" stop-color="#cbd5e1"/>
+                            <stop offset="100%" stop-color="#475569"/>
+                        </radialGradient>
+                        <radialGradient id="ball-blue" cx="35%" cy="30%" r="65%">
+                            <stop offset="0%" stop-color="#bae6fd"/>
+                            <stop offset="45%" stop-color="#0284c7"/>
+                            <stop offset="100%" stop-color="#1e3a8a"/>
+                        </radialGradient>
+                    </defs>
+
+                    <!-- 1. Country Background Layer -->
+                    <g id="bg-layer"></g>
+
+                    <!-- 2. Static Sparkles / Snowflakes inside SVG (For PNG Export perfection) -->
+                    <g id="static-particles-layer"></g>
+
+                    <!-- 3. Tree Base Layer -->
+                    <g id="tree-layer" filter="url(#drop-shadow)"></g>
+
+                    <!-- 4. Garlands & Fairy Lights Layer -->
+                    <g id="garland-layer"></g>
+
+                    <!-- 5. User Placed Ornaments & Presents Layer -->
+                    <g id="ornaments-layer"></g>
+
+                    <!-- 6. Selection Ring Overlay (Hidden on Photocard Mode / Export) -->
+                    <g id="selection-overlay" pointer-events="none"></g>
+
+                    <!-- 7. Photocard Frame & Custom Message Overlay (Visible in Step 4) -->
+                    <g id="photocard-overlay" style="display: none;" pointer-events="none">
+                        <!-- Elegant Postcard Border -->
+                        <rect x="18" y="18" width="564" height="714" rx="20" fill="none" stroke="rgba(253, 224, 71, 0.55)" stroke-width="2.5" stroke-dasharray="6 4"/>
+                        <rect x="26" y="26" width="548" height="698" rx="16" fill="none" stroke="rgba(255, 255, 255, 0.22)" stroke-width="1"/>
+                        
+                        <!-- Top Location Stamp Badge -->
+                        <g transform="translate(300, 56)">
+                            <rect x="-135" y="-20" width="270" height="40" rx="20" fill="rgba(15, 23, 42, 0.72)" stroke="rgba(253, 224, 71, 0.6)" stroke-width="1.2"/>
+                            <text id="card-country-badge" x="0" y="6" text-anchor="middle" fill="#fde68a" font-size="16" font-weight="700" font-family="'Gowun Batang', serif">🎄 Merry Christmas</text>
+                        </g>
+
+                        <!-- Bottom Message Ribbon Box -->
+                        <g transform="translate(300, 682)">
+                            <rect x="-245" y="-38" width="490" height="72" rx="16" fill="rgba(15, 23, 42, 0.82)" stroke="rgba(255, 255, 255, 0.28)" stroke-width="1.2"/>
+                            <text id="card-wish-text" x="0" y="-4" text-anchor="middle" fill="#ffffff" font-size="19" font-weight="700" font-family="'Gowun Batang', serif">따뜻하고 행복한 크리스마스 보내세요!</text>
+                            <text id="card-sub-date" x="0" y="20" text-anchor="middle" fill="#fcd34d" font-size="12" letter-spacing="2" font-family="'Pretendard', sans-serif">MY SPECIAL CHRISTMAS TREE • 2026</text>
+                        </g>
+                    </g>
+                </svg>
+
+                <!-- Dynamic Animated Canvas Overlay (Falling snow, fireworks, floating lanterns, twinkling stars) -->
+                <canvas id="fx-canvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+
+                <!-- Floating Quick Edit Toolbar when an ornament is selected in Step 2 -->
+                <div id="ornament-toolbar" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 glass-panel px-3 py-2 rounded-2xl flex items-center gap-2 shadow-2xl z-20 border border-amber-300/40">
+                    <button onclick="scaleSelected(-0.15)" title="작게" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm font-bold">➖</button>
+                    <button onclick="scaleSelected(0.15)" title="크게" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm font-bold">➕</button>
+                    <button onclick="rotateSelected(-20)" title="왼쪽 회전" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm">↺</button>
+                    <button onclick="rotateSelected(20)" title="오른쪽 회전" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm">↻</button>
+                    <div class="w-px h-5 bg-white/20 mx-0.5"></div>
+                    <button onclick="deleteSelected()" title="삭제" class="w-8 h-8 rounded-xl bg-rose-500/80 hover:bg-rose-500 text-white flex items-center justify-center text-sm">🗑️</button>
+                </div>
+            </div>
+
+            <!-- Helper caption under canvas -->
+            <p id="canvas-hint" class="text-xs text-slate-300 mt-2.5 text-center">
+                💡 트리를 선택한 뒤 원하는 장신구를 클릭하거나 드래그해서 꾸며보세요!
+            </p>
+        </div>
+
+        <!-- RIGHT: Step Controls Panel -->
+        <div class="w-full lg:w-1/2 max-w-[540px]">
+
+            <!-- ==================== STEP 1: TREE BASE SELECTION ==================== -->
+            <section id="panel-step-1" class="glass-panel rounded-3xl p-5 sm:p-6 shadow-2xl">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-400">STEP 1</span>
+                        <h2 class="text-xl sm:text-2xl font-bold text-white serif-font mt-0.5">어떤 트리로 시작할까요?</h2>
+                    </div>
+                    <span class="text-2xl">🌲</span>
+                </div>
+                <p class="text-sm text-slate-300 mb-6">
+                    나만의 크리스마스 분위기를 결정할 트리 베이스를 골라주세요. 언제든 다시 바꿀 수 있어요!
+                </p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                    <!-- Classic Green Tree Card -->
+                    <button onclick="selectTreeType('green')" id="card-tree-green" class="group text-left p-4 rounded-2xl border-2 transition-all duration-200 bg-emerald-950/40 hover:bg-emerald-900/40 flex flex-col justify-between">
+                        <div>
+                            <div class="w-full h-36 rounded-xl bg-gradient-to-b from-slate-900 to-emerald-950 flex items-center justify-center mb-3 overflow-hidden border border-white/10">
+                                <svg viewBox="0 0 120 130" class="w-28 h-28 group-hover:scale-105 transition-transform">
+                                    <rect x="52" y="102" width="16" height="18" rx="2" fill="#78350f"/>
+                                    <polygon points="60,14 26,56 94,56" fill="#22c55e"/>
+                                    <polygon points="60,36 20,82 100,82" fill="#16a34a"/>
+                                    <polygon points="60,58 14,106 106,106" fill="#15803d"/>
+                                </svg>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-base font-bold text-emerald-200">클래식 초록 트리</h3>
+                                <span id="badge-tree-green" class="text-xs px-2 py-0.5 rounded-full bg-emerald-500/30 text-emerald-200 font-semibold">선택됨</span>
+                            </div>
+                            <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">
+                                풍성하고 따뜻한 전통 전나무 스타일! 빨간 오너먼트와 금빛 전구가 가장 잘 어울려요.
+                            </p>
+                        </div>
+                    </button>
+
+                    <!-- Snow White Tree Card -->
+                    <button onclick="selectTreeType('white')" id="card-tree-white" class="group text-left p-4 rounded-2xl border-2 transition-all duration-200 bg-slate-800/40 hover:bg-slate-700/40 flex flex-col justify-between">
+                        <div>
+                            <div class="w-full h-36 rounded-xl bg-gradient-to-b from-slate-900 to-indigo-950 flex items-center justify-center mb-3 overflow-hidden border border-white/10">
+                                <svg viewBox="0 0 120 130" class="w-28 h-28 group-hover:scale-105 transition-transform">
+                                    <rect x="52" y="102" width="16" height="18" rx="2" fill="#78350f"/>
+                                    <polygon points="60,14 26,56 94,56" fill="#f8fafc"/>
+                                    <polygon points="60,36 20,82 100,82" fill="#e2e8f0"/>
+                                    <polygon points="60,58 14,106 106,106" fill="#cbd5e1"/>
+                                </svg>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-base font-bold text-sky-100">스노우 화이트 트리</h3>
+                                <span id="badge-tree-white" class="hidden text-xs px-2 py-0.5 rounded-full bg-sky-400/30 text-sky-100 font-semibold">선택됨</span>
+                            </div>
+                            <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">
+                                눈이 소복이 내려앉은 듯 로맨틱하고 영롱한 화이트 & 실버 감성 트리예요.
+                            </p>
+                        </div>
+                    </button>
+                </div>
+
+                <div class="flex justify-end">
+                    <button onclick="goToStep(2)" class="gold-btn px-6 py-3 rounded-2xl font-bold text-sm sm:text-base flex items-center gap-2">
+                        <span>다음: 장신구 꾸미기</span>
+                        <span>→</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- ==================== STEP 2: ORNAMENT DECORATION ==================== -->
+            <section id="panel-step-2" class="hidden glass-panel rounded-3xl p-5 sm:p-6 shadow-2xl">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-400">STEP 2</span>
+                        <h2 class="text-xl font-bold text-white serif-font">내 맘대로 장신구 꾸미기</h2>
+                    </div>
+                    <!-- Action Utilities -->
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="undoOrnament()" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-medium flex items-center gap-1" title="실행 취소">
+                            ↩️ 취소
+                        </button>
+                        <button onclick="randomDecorate()" class="px-2.5 py-1.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 text-xs font-semibold flex items-center gap-1">
+                            🎲 랜덤 꾸미기
+                        </button>
+                        <button onclick="clearAllDecorations()" class="px-2.5 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 text-xs font-medium">
+                            초기화
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Category Tabs -->
+                <div class="flex gap-1.5 overflow-x-auto pb-2 mb-3">
+                    <button onclick="switchCategory('photo')" id="cat-photo" class="cat-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">
+                        📸 내 사진 액자
+                    </button>
+                    <button onclick="switchCategory('topper')" id="cat-topper" class="cat-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">
+                        ⭐ 꼭대기 토퍼
+                    </button>
+                    <button onclick="switchCategory('ornament')" id="cat-ornament" class="cat-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">
+                        🔴 오너먼트 & 참
+                    </button>
+                    <button onclick="switchCategory('lights')" id="cat-lights" class="cat-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">
+                        ✨ 전구 & 가랜드
+                    </button>
+                    <button onclick="switchCategory('gift')" id="cat-gift" class="cat-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">
+                        🎁 선물 & 기차
+                    </button>
+                </div>
+
+                <!-- Hidden File Input for Gallery Photo Upload -->
+                <input id="photo-upload-input" type="file" accept="image/*" multiple class="hidden" onchange="handlePhotoFiles(this.files)" />
+
+                <!-- Photo Ornament Frame Selector & Upload Bar (Visible when 'photo' category is active) -->
+                <div id="photo-controls-bar" class="hidden mb-3 p-3.5 rounded-2xl bg-gradient-to-r from-rose-500/15 via-amber-500/15 to-sky-500/15 border border-amber-300/30">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                        <div>
+                            <h4 class="text-xs sm:text-sm font-bold text-amber-200">📸 사진첩에서 추억 사진 걸기</h4>
+                            <p class="text-[11px] text-slate-300">액자 모양을 고르고 사진을 선택하면 트리에 바로 걸려요!</p>
+                        </div>
+                        <button type="button" onclick="triggerPhotoUpload()" class="gold-btn px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
+                            <span>🖼️ 사진첩에서 고르기</span>
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-4 gap-1.5" id="frame-style-selector">
+                        <button type="button" onclick="selectPhotoFrameStyle('polaroid')" id="frame-btn-polaroid" class="px-2 py-1.5 rounded-xl text-[11px] font-semibold border transition text-center">
+                            🎞️ 폴라로이드
+                        </button>
+                        <button type="button" onclick="selectPhotoFrameStyle('gold_ball')" id="frame-btn-gold_ball" class="px-2 py-1.5 rounded-xl text-[11px] font-semibold border transition text-center">
+                            🟡 황금 유리볼
+                        </button>
+                        <button type="button" onclick="selectPhotoFrameStyle('heart')" id="frame-btn-heart" class="px-2 py-1.5 rounded-xl text-[11px] font-semibold border transition text-center">
+                            ❤️ 하트 액자
+                        </button>
+                        <button type="button" onclick="selectPhotoFrameStyle('arch')" id="frame-btn-arch" class="px-2 py-1.5 rounded-xl text-[11px] font-semibold border transition text-center">
+                            ❄️ 눈꽃 창문
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Palette Grid -->
+                <div id="palette-container" class="grid grid-cols-4 sm:grid-cols-5 gap-2.5 max-h-[290px] overflow-y-auto p-1">
+                    <!-- Populated dynamically by JS -->
+                </div>
+
+                <!-- Lights Twinkle Toggle (Shown in lights tab or always handy) -->
+                <div class="mt-3 pt-3 border-t border-white/10 flex items-center justify-between text-xs text-slate-300">
+                    <span>💡 아이템을 누르면 추가되고, 트리 위에서 드래그로 위치를 옮길 수 있어요.</span>
+                    <button onclick="toggleLightTwinkle()" id="twinkle-toggle-btn" class="shrink-0 ml-2 px-3 py-1.5 rounded-xl bg-amber-400/20 text-amber-200 font-semibold hover:bg-amber-400/30">
+                        ✨ 반짝임 ON
+                    </button>
+                </div>
+
+                <!-- Step Footer -->
+                <div class="mt-5 flex items-center justify-between">
+                    <button onclick="goToStep(1)" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs sm:text-sm font-semibold">
+                        ← 트리 다시 선택
+                    </button>
+                    <button onclick="goToStep(3)" class="gold-btn px-5 py-2.5 rounded-2xl font-bold text-xs sm:text-sm flex items-center gap-1.5">
+                        <span>다음: 크리스마스 여행지</span>
+                        <span>→</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- ==================== STEP 3: WORLD DESTINATION BACKGROUND ==================== -->
+            <section id="panel-step-3" class="hidden glass-panel rounded-3xl p-5 sm:p-6 shadow-2xl">
+                <div class="flex items-center justify-between mb-2">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-400">STEP 3</span>
+                        <h2 class="text-xl font-bold text-white serif-font">어디서 크리스마스를 보낼까요?</h2>
+                    </div>
+                    <span class="text-2xl">✈️</span>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-300 mb-4">
+                    눈 내리는 겨울 왕국부터 한여름 해변과 사막의 별밤까지! 크리스마스를 보내고 싶은 나라를 선택하세요.
+                </p>
+
+                <!-- 12 Countries Grid -->
+                <div id="country-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-[340px] overflow-y-auto pr-1">
+                    <!-- Populated dynamically -->
+                </div>
+
+                <!-- Selected Country Description Banner -->
+                <div id="country-desc-box" class="mt-3.5 p-3 rounded-2xl bg-white/5 border border-white/10 flex items-center gap-3">
+                    <div id="country-flag-icon" class="text-2xl">🇰🇷</div>
+                    <div class="flex-1">
+                        <h4 id="country-title-text" class="text-sm font-bold text-amber-200">한국 (서울)</h4>
+                        <p id="country-desc-text" class="text-xs text-slate-300">남산서울타워와 고즈넉한 한옥 지붕 위로 하얀 눈이 소복이 내리는 서울의 겨울밤</p>
+                    </div>
+                </div>
+
+                <!-- Step Footer -->
+                <div class="mt-5 flex items-center justify-between">
+                    <button onclick="goToStep(2)" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs sm:text-sm font-semibold">
+                        ← 장신구 더 꾸미기
+                    </button>
+                    <button onclick="goToStep(4)" class="crimson-btn px-6 py-2.5 rounded-2xl font-bold text-xs sm:text-sm flex items-center gap-1.5">
+                        <span>🎄 포토카드 완성하기</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- ==================== STEP 4: PHOTOCARD & DOWNLOAD ==================== -->
+            <section id="panel-step-4" class="hidden glass-panel rounded-3xl p-5 sm:p-6 shadow-2xl">
+                <div class="flex items-center justify-between mb-3">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-rose-400">COMPLETE!</span>
+                        <h2 class="text-xl sm:text-2xl font-bold text-white serif-font">나만의 크리스마스 포토카드</h2>
+                    </div>
+                    <span class="text-2xl">💌</span>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-300 mb-4">
+                    세상에 하나뿐인 트리와 크리스마스 여행지가 완성되었어요! 소원이나 따뜻한 연말 메시지를 적어 카드로 간직해 보세요.
+                </p>
+
+                <!-- Custom Message Input -->
+                <div class="space-y-3 mb-5">
+                    <div>
+                        <label class="block text-xs font-semibold text-amber-200 mb-1.5">카드에 담을 크리스마스 메시지 (최대 32자)</label>
+                        <input
+                            id="wish-input"
+                            type="text"
+                            maxlength="32"
+                            placeholder="예: 베트남 무이네에서 보내는 나만의 크리스마스!"
+                            oninput="updateCardMessage(this.value)"
+                            class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-white/20 text-white text-sm focus:outline-none focus:border-amber-400"
+                        />
+                    </div>
+
+                    <!-- Quick Preset Message Chips -->
+                    <div class="flex flex-wrap gap-1.5">
+                        <button onclick="applyPresetWish('country')" class="text-xs px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-amber-100">
+                            ✨ 여행지 맞춤 문구
+                        </button>
+                        <button onclick="applyPresetWish('warm')" class="text-xs px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200">
+                            🕯️ 따뜻하고 행복한 연말 보내세요!
+                        </button>
+                        <button onclick="applyPresetWish('wish')" class="text-xs px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200">
+                            🌟 2027년에도 반짝이는 일만 가득하길!
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Download & Edit Actions -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button onclick="downloadPhotocardPNG()" class="gold-btn py-3.5 px-5 rounded-2xl font-bold text-sm flex items-center justify-center gap-2">
+                        <span>📸 포토카드 이미지 저장 (PNG)</span>
+                    </button>
+                    <button onclick="openShareModal()" class="crimson-btn py-3.5 px-5 rounded-2xl font-bold text-sm flex items-center justify-center gap-2">
+                        <span>🤝 친구와 트리/게임 공유</span>
+                    </button>
+                </div>
+
+                <div class="mt-3 flex flex-wrap gap-2">
+                    <button onclick="goToStep(2)" class="flex-1 py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/20 font-semibold text-xs sm:text-sm text-white flex items-center justify-center gap-1.5">
+                        <span>🎨 트리 다시 꾸미기</span>
+                    </button>
+                    <button onclick="startFreshTree()" class="py-2.5 px-4 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/30 font-semibold text-xs sm:text-sm text-emerald-200 flex items-center justify-center gap-1.5">
+                        <span>🌱 새 트리 만들기</span>
+                    </button>
+                </div>
+
+                <div class="mt-4 p-3 rounded-xl bg-amber-500/10 border border-amber-400/20 text-xs text-amber-100/90 leading-relaxed">
+                    💝 <strong>Tip:</strong> <strong>[친구와 트리/게임 공유]</strong>를 누르면 내 트리 코드를 친구에게 보내거나, 친구도 바로 실행할 수 있는 게임 파일/코드를 받을 수 있어요!
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Share & Friend Play Modal -->
+    <div id="share-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-panel w-full max-w-lg rounded-3xl p-5 sm:p-6 shadow-2xl border border-amber-300/30 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">🤝</span>
+                    <div>
+                        <h3 class="text-lg sm:text-xl font-bold text-amber-100 serif-font">친구와 함께 크리스마스 트리 만들기</h3>
+                        <p class="text-xs text-slate-300">친구에게 내 트리를 보여주거나 게임을 공유해 보세요!</p>
+                    </div>
+                </div>
+                <button onclick="closeShareModal()" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 flex items-center justify-center font-bold">✕</button>
+            </div>
+
+            <!-- 1. Send Playable Game File to Friend -->
+            <div class="p-4 rounded-2xl bg-gradient-to-br from-amber-500/15 to-rose-500/15 border border-amber-300/30 mb-3.5">
+                <h4 class="text-sm font-bold text-amber-200 mb-1">📲 1. 친구에게 게임 파일(.html)로 바로 보내기 (추천)</h4>
+                <p class="text-xs text-slate-300 mb-3 leading-relaxed">
+                    파일을 다운로드해서 카카오톡, 메신저, 이메일로 친구에게 보내면 친구가 휴대폰이나 PC 브라우저에서 바로 열어서 트리를 만들 수 있어요!
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <button onclick="downloadStandaloneGameHTML(false)" class="gold-btn py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5">
+                        <span>🎄 새 게임 파일 다운로드</span>
+                    </button>
+                    <button onclick="downloadStandaloneGameHTML(true)" class="crimson-btn py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5">
+                        <span>💌 내 트리가 담긴 파일 저장</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2. Tree Share Code (Copy & Load) -->
+            <div class="p-4 rounded-2xl bg-white/5 border border-white/10 mb-3.5">
+                <h4 class="text-sm font-bold text-sky-200 mb-1">🔑 2. 내 트리 공유 코드 복사 & 친구 트리 불러오기</h4>
+                <p class="text-xs text-slate-300 mb-2.5">
+                    아래 코드를 복사해 친구에게 보내고, 친구가 게임에서 코드를 붙여넣으면 내가 꾸민 트리가 그대로 나타나요!
+                </p>
+                <div class="flex gap-2 mb-3">
+                    <input id="my-share-code-output" type="text" readonly class="flex-1 px-3 py-2 rounded-xl bg-slate-950/80 border border-white/15 text-xs text-amber-200 font-mono" value="" />
+                    <button onclick="copyMyTreeShareCode()" class="shrink-0 px-3.5 py-2 rounded-xl bg-amber-400 text-slate-950 font-bold text-xs hover:bg-amber-300 transition">
+                        코드 복사
+                    </button>
+                </div>
+                <div class="flex gap-2">
+                    <input id="friend-share-code-input" type="text" placeholder="친구에게 받은 트리 코드를 여기에 붙여넣기" class="flex-1 px-3 py-2 rounded-xl bg-slate-900/90 border border-white/20 text-xs text-white focus:outline-none focus:border-sky-400" />
+                    <button onclick="applyFriendTreeCode()" class="shrink-0 px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs transition">
+                        불러오기
+                    </button>
+                </div>
+            </div>
+
+            <!-- 3. Copy Full HTML Game Source Code -->
+            <div class="p-4 rounded-2xl bg-white/5 border border-white/10">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <h4 class="text-sm font-bold text-emerald-200">💻 3. 전체 게임 HTML 소스코드 복사</h4>
+                        <p class="text-[11px] text-slate-300 mt-0.5">블로그, 노션, 코드 에디터에 붙여넣어 친구와 함께 쓸 수 있는 전체 코드예요.</p>
+                    </div>
+                    <button onclick="copyFullGameSourceCode()" class="shrink-0 px-3.5 py-2.5 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/40 border border-emerald-400/40 text-emerald-100 font-bold text-xs transition">
+                        📋 전체 코드 복사
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Embedded Shared Tree Payload (Used when sharing a customized HTML file with a friend) -->
+    <script id="embedded-shared-tree" type="application/json"></script>
+
+    <!-- Non-blocking Toast Message Box -->
+    <div id="toast-msg" class="fixed bottom-6 left-1/2 -translate-x-1/2 px-5 py-2.5 rounded-2xl bg-slate-900/95 border border-amber-400/40 text-amber-100 text-xs sm:text-sm font-medium shadow-2xl pointer-events-none opacity-0 translate-y-3 z-50">
+        알림 메시지
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. STATE MANAGEMENT
+        // =========================================================================
+        const state = {
+            step: 1,
+            treeType: 'green', // 'green' | 'white'
+            activeCategory: 'topper', // 'photo' | 'topper' | 'ornament' | 'lights' | 'gift'
+            photoFrameStyle: 'polaroid', // 'polaroid' | 'gold_ball' | 'heart' | 'arch'
+            uploadedPhotos: [], // { id, dataUrl }
+            twinkleOn: true,
+            garlands: {
+                warmLights: false,
+                colorLights: false,
+                pearlGarland: false,
+                goldRibbon: false
+            },
+            items: [], // { uid, itemId, category, x, y, scale, rot, photoDataUrl?, frameStyle? }
+            history: [],
+            selectedUid: null,
+            countryId: 'korea',
+            wishMessage: '한국 서울에서 보내는 따뜻한 크리스마스!',
+            musicPlaying: false
+        };
+
+        let uidCounter = 1;
+        let photoIdCounter = 1;
+
+        // Render SVG for User Photo Ornaments with 4 Decorative Christmas Frames
+        function renderPhotoOrnamentSVG(item) {
+            const clipId = `photo-clip-${item.uid}`;
+            const style = item.frameStyle || 'polaroid';
+            const href = item.photoDataUrl || '';
+
+            if (style === 'gold_ball') {
+                return `
+                    <g filter="url(#drop-shadow)">
+                        <defs>
+                            <clipPath id="${clipId}">
+                                <circle cx="0" cy="2" r="23"/>
+                            </clipPath>
+                        </defs>
+                        <path d="M0,-28 C-5,-28 -5,-22 0,-22 C5,-22 5,-28 0,-28" fill="none" stroke="#fde047" stroke-width="2"/>
+                        <rect x="-6" y="-24" width="12" height="6" rx="1.5" fill="#f59e0b" stroke="#fef08a" stroke-width="1"/>
+                        <circle cx="0" cy="2" r="26" fill="url(#ball-gold)"/>
+                        <image href="${href}" xlink:href="${href}" x="-24" y="-22" width="48" height="48" preserveAspectRatio="xMidYMid slice" clip-path="url(#${clipId})"/>
+                        <circle cx="0" cy="2" r="23.5" fill="none" stroke="#fef08a" stroke-width="2.2"/>
+                        <path d="M-15,-12 A20,20 0 0,1 10,-15" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity="0.7"/>
+                    </g>
+                `;
+            } else if (style === 'heart') {
+                return `
+                    <g filter="url(#drop-shadow)">
+                        <defs>
+                            <clipPath id="${clipId}">
+                                <path d="M0,24 C-30,6 -30,-18 -13,-18 C-5,-18 0,-11 0,-11 C0,-11 5,-18 13,-18 C30,-18 30,6 0,24 Z"/>
+                            </clipPath>
+                        </defs>
+                        <line x1="0" y1="-26" x2="0" y2="-13" stroke="#fde047" stroke-width="2"/>
+                        <path d="M0,28 C-35,8 -35,-22 -14,-22 C-5,-22 0,-14 0,-14 C0,-14 5,-22 14,-22 C35,-22 35,8 0,28 Z" fill="#e11d48" stroke="#fde047" stroke-width="2.2"/>
+                        <image href="${href}" xlink:href="${href}" x="-28" y="-22" width="56" height="50" preserveAspectRatio="xMidYMid slice" clip-path="url(#${clipId})"/>
+                        <path d="M0,24 C-30,6 -30,-18 -13,-18 C-5,-18 0,-11 0,-11 C0,-11 5,-18 13,-18 C30,-18 30,6 0,24 Z" fill="none" stroke="#fecdd3" stroke-width="1.8"/>
+                    </g>
+                `;
+            } else if (style === 'arch') {
+                return `
+                    <g filter="url(#drop-shadow)">
+                        <defs>
+                            <clipPath id="${clipId}">
+                                <path d="M-21,24 L-21,-4 A21,21 0 0,1 21,-4 L21,24 Z"/>
+                            </clipPath>
+                        </defs>
+                        <circle cx="0" cy="-29" r="3.5" fill="none" stroke="#bae6fd" stroke-width="2"/>
+                        <path d="M-25,28 L-25,-4 A25,25 0 0,1 25,-4 L25,28 Z" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2"/>
+                        <image href="${href}" xlink:href="${href}" x="-23" y="-26" width="46" height="52" preserveAspectRatio="xMidYMid slice" clip-path="url(#${clipId})"/>
+                        <path d="M-21,24 L-21,-4 A21,21 0 0,1 21,-4 L21,24 Z" fill="none" stroke="#ffffff" stroke-width="2"/>
+                        <circle cx="0" cy="-23" r="3" fill="#ffffff"/>
+                    </g>
+                `;
+            }
+
+            // Default: 'polaroid'
+            return `
+                <g filter="url(#drop-shadow)">
+                    <defs>
+                        <clipPath id="${clipId}">
+                            <rect x="-21" y="-21" width="42" height="40" rx="2"/>
+                        </clipPath>
+                    </defs>
+                    <line x1="0" y1="-34" x2="0" y2="-25" stroke="#fde047" stroke-width="2"/>
+                    <rect x="-26" y="-26" width="52" height="60" rx="4" fill="#fffbeb" stroke="#e2e8f0" stroke-width="1.2"/>
+                    <image href="${href}" xlink:href="${href}" x="-22" y="-22" width="44" height="42" preserveAspectRatio="xMidYMid slice" clip-path="url(#${clipId})"/>
+                    <!-- Cute red tape & holly accent -->
+                    <rect x="-9" y="-29" width="18" height="6" rx="1.5" fill="#f43f5e" opacity="0.88"/>
+                    <circle cx="-15" cy="26" r="2.6" fill="#16a34a"/>
+                    <circle cx="-11" cy="27" r="2.2" fill="#e11d48"/>
+                    <text x="4" y="29" text-anchor="middle" fill="#64748b" font-size="6.5" font-weight="700" font-family="'Pretendard', sans-serif">X-MAS</text>
+                </g>
+            `;
+        }
+
+        // =========================================================================
+        // 2. CUSTOM SVG ASSETS: ORNAMENTS, TOPPERS, GARLANDS & GIFTS
+        // =========================================================================
+        const PALETTE_ITEMS = [
+            // --- TOPPERS ---
+            {
+                id: 'topper_star', category: 'topper', name: '황금 별', defaultY: 160, defaultScale: 1.15,
+                svg: `<g filter="url(#soft-glow)">
+                        <polygon points="0,-34 9,-11 34,-10 14,5 21,29 0,15 -21,29 -14,5 -34,-10 -9,-11" fill="#fbbf24" stroke="#fef08a" stroke-width="2"/>
+                        <polygon points="0,-20 5,-6 19,-6 8,3 12,16 0,8 -12,16 -8,3 -19,-6 -5,-6" fill="#fef9c3"/>
+                      </g>`
+            },
+            {
+                id: 'topper_snowflake', category: 'topper', name: '영롱 눈꽃', defaultY: 158, defaultScale: 1.15,
+                svg: `<g filter="url(#soft-glow)" stroke="#e0f2fe" stroke-width="3" stroke-linecap="round">
+                        <line x1="0" y1="-30" x2="0" y2="30"/><line x1="-26" y1="-15" x2="26" y2="15"/><line x1="-26" y1="15" x2="26" y2="-15"/>
+                        <circle cx="0" cy="0" r="7" fill="#bae6fd"/>
+                        <polyline points="-7,-22 0,-15 7,-22" fill="none"/><polyline points="-7,22 0,15 7,22" fill="none"/>
+                        <polyline points="-22,-5 -14,-8 -17,-16" fill="none"/><polyline points="22,5 14,8 17,16" fill="none"/>
+                      </g>`
+            },
+            {
+                id: 'topper_ribbon', category: 'topper', name: '왕 빨간리본', defaultY: 168, defaultScale: 1.15,
+                svg: `<g>
+                        <path d="M-6,6 L-24,38 L-10,33 L-2,12 Z" fill="#be123c"/>
+                        <path d="M6,6 L24,38 L10,33 L2,12 Z" fill="#be123c"/>
+                        <path d="M0,0 C-18,-22 -38,-14 -34,6 C-30,22 -10,12 0,2 Z" fill="#f43f5e" stroke="#fda4af" stroke-width="1.5"/>
+                        <path d="M0,0 C18,-22 38,-14 34,6 C30,22 10,12 0,2 Z" fill="#f43f5e" stroke="#fda4af" stroke-width="1.5"/>
+                        <circle cx="0" cy="2" r="8" fill="#e11d48" stroke="#fecdd3" stroke-width="1.5"/>
+                      </g>`
+            },
+            {
+                id: 'topper_angel', category: 'topper', name: '수호 천사', defaultY: 156, defaultScale: 1.1,
+                svg: `<g>
+                        <ellipse cx="0" cy="-28" rx="11" ry="3.5" fill="none" stroke="#fde047" stroke-width="2.5"/>
+                        <path d="M-4,-6 C-24,-18 -32,-2 -20,10 C-12,14 -6,6 -4,2 Z" fill="#f8fafc" stroke="#cbd5e1"/>
+                        <path d="M4,-6 C24,-18 32,-2 20,10 C12,14 6,6 4,2 Z" fill="#f8fafc" stroke="#cbd5e1"/>
+                        <polygon points="0,-8 -16,26 16,26" fill="#fef3c7" stroke="#fde68a" stroke-width="1.5"/>
+                        <circle cx="0" cy="-15" r="8" fill="#fde68a"/>
+                        <circle cx="-3" cy="-16" r="1.2" fill="#451a03"/><circle cx="3" cy="-16" r="1.2" fill="#451a03"/>
+                      </g>`
+            },
+
+            // --- ORNAMENTS & CHARMS ---
+            {
+                id: 'ball_red', category: 'ornament', name: '레드 유리볼',
+                svg: `<g>
+                        <rect x="-4" y="-22" width="8" height="5" rx="1" fill="#fbbf24"/>
+                        <circle cx="0" cy="0" r="18" fill="url(#ball-red)"/>
+                        <path d="M-17,0 Q0,8 17,0" fill="none" stroke="#fde047" stroke-width="2" opacity="0.8"/>
+                        <ellipse cx="-6" cy="-6" rx="4" ry="2.5" transform="rotate(-30 -6 -6)" fill="#ffffff" opacity="0.65"/>
+                      </g>`
+            },
+            {
+                id: 'ball_gold', category: 'ornament', name: '골드 유리볼',
+                svg: `<g>
+                        <rect x="-4" y="-22" width="8" height="5" rx="1" fill="#e2e8f0"/>
+                        <circle cx="0" cy="0" r="18" fill="url(#ball-gold)"/>
+                        <ellipse cx="-6" cy="-6" rx="4" ry="2.5" transform="rotate(-30 -6 -6)" fill="#ffffff" opacity="0.75"/>
+                      </g>`
+            },
+            {
+                id: 'ball_silver', category: 'ornament', name: '실버 유리볼',
+                svg: `<g>
+                        <rect x="-4" y="-22" width="8" height="5" rx="1" fill="#fbbf24"/>
+                        <circle cx="0" cy="0" r="17" fill="url(#ball-silver)"/>
+                        <circle cx="0" cy="0" r="3" fill="#ffffff"/>
+                        <ellipse cx="-5" cy="-6" rx="4" ry="2" transform="rotate(-30 -5 -6)" fill="#ffffff" opacity="0.85"/>
+                      </g>`
+            },
+            {
+                id: 'ball_blue', category: 'ornament', name: '사파이어 볼',
+                svg: `<g>
+                        <rect x="-4" y="-22" width="8" height="5" rx="1" fill="#e2e8f0"/>
+                        <circle cx="0" cy="0" r="18" fill="url(#ball-blue)"/>
+                        <path d="M-12,-4 L12,-4 M-14,3 L14,3" stroke="#bae6fd" stroke-width="1.5" stroke-dasharray="3 3"/>
+                        <ellipse cx="-6" cy="-6" rx="4" ry="2.5" transform="rotate(-30 -6 -6)" fill="#ffffff" opacity="0.65"/>
+                      </g>`
+            },
+            {
+                id: 'candycane', category: 'ornament', name: '지팡이 사탕',
+                svg: `<g>
+                        <path d="M-8,-6 A10,10 0 1,1 12,-6 L12,22" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/>
+                        <path d="M-8,-6 A10,10 0 1,1 12,-6 L12,22" fill="none" stroke="#ef4444" stroke-width="8" stroke-linecap="round" stroke-dasharray="6 6"/>
+                      </g>`
+            },
+            {
+                id: 'gingerbread', category: 'ornament', name: '진저브레드',
+                svg: `<g>
+                        <circle cx="0" cy="-13" r="9" fill="#b45309" stroke="#fde68a" stroke-width="1.5"/>
+                        <line x1="-15" y1="-1" x2="15" y2="-1" stroke="#b45309" stroke-width="7" stroke-linecap="round"/>
+                        <line x1="0" y1="-5" x2="0" y2="10" stroke="#b45309" stroke-width="9" stroke-linecap="round"/>
+                        <line x1="0" y1="8" x2="-9" y2="21" stroke="#b45309" stroke-width="7" stroke-linecap="round"/>
+                        <line x1="0" y1="8" x2="9" y2="21" stroke="#b45309" stroke-width="7" stroke-linecap="round"/>
+                        <circle cx="-3" cy="-14" r="1.3" fill="#fff"/><circle cx="3" cy="-14" r="1.3" fill="#fff"/>
+                        <path d="M-3,-10 Q0,-8 3,-10" fill="none" stroke="#fff" stroke-width="1.3"/>
+                        <circle cx="0" cy="-1" r="2" fill="#ef4444"/><circle cx="0" cy="5" r="2" fill="#22c55e"/>
+                      </g>`
+            },
+            {
+                id: 'snowman', category: 'ornament', name: '눈사람',
+                svg: `<g>
+                        <circle cx="0" cy="10" r="13" fill="#f8fafc" stroke="#cbd5e1"/>
+                        <circle cx="0" cy="-7" r="9.5" fill="#f8fafc" stroke="#cbd5e1"/>
+                        <rect x="-8" y="-22" width="16" height="4" rx="1" fill="#1e293b"/>
+                        <rect x="-5.5" y="-30" width="11" height="9" rx="1" fill="#1e293b"/>
+                        <path d="M-8,-1 Q0,3 8,-1 L10,8 L6,9 L5,1" fill="#ef4444"/>
+                        <circle cx="-3" cy="-9" r="1.3" fill="#0f172a"/><circle cx="3" cy="-9" r="1.3" fill="#0f172a"/>
+                        <polygon points="0,-7 7,-5 0,-4" fill="#f97316"/>
+                      </g>`
+            },
+            {
+                id: 'rudolph', category: 'ornament', name: '루돌프',
+                svg: `<g>
+                        <path d="M-8,-12 L-15,-24 M-11,-18 L-17,-18 M8,-12 L15,-24 M11,-18 L17,-18" stroke="#fde68a" stroke-width="2.5" stroke-linecap="round"/>
+                        <ellipse cx="0" cy="2" rx="14" ry="13" fill="#92400e"/>
+                        <ellipse cx="0" cy="6" rx="9" ry="7" fill="#d97706"/>
+                        <circle cx="-5" cy="-2" r="1.6" fill="#fff"/><circle cx="5" cy="-2" r="1.6" fill="#fff"/>
+                        <circle cx="0" cy="4" r="4.2" fill="#ef4444" filter="url(#soft-glow)"/>
+                      </g>`
+            },
+            {
+                id: 'bell', category: 'ornament', name: '황금 종',
+                svg: `<g>
+                        <circle cx="0" cy="17" r="4.5" fill="#d97706"/>
+                        <path d="M-16,15 L16,15 L12,-4 C12,-14 -12,-14 -12,-4 Z" fill="url(#ball-gold)" stroke="#fef08a" stroke-width="1"/>
+                        <path d="M0,-14 C-7,-20 -14,-16 -11,-10 C-8,-6 -2,-10 0,-13 C2,-10 8,-6 11,-10 C14,-16 7,-20 0,-14 Z" fill="#ef4444"/>
+                      </g>`
+            },
+            {
+                id: 'stocking', category: 'ornament', name: '산타 양말',
+                svg: `<g>
+                        <path d="M-6,-14 L8,-14 L8,6 C8,14 2,18 -6,18 L-13,18 C-18,18 -20,12 -15,8 L-6,3 Z" fill="#e11d48"/>
+                        <rect x="-8" y="-19" width="18" height="8" rx="4" fill="#f8fafc"/>
+                      </g>`
+            },
+            {
+                id: 'santahat', category: 'ornament', name: '산타 모자',
+                svg: `<g>
+                        <path d="M-17,10 C-10,-14 6,-18 16,-6 L8,10 Z" fill="#e11d48"/>
+                        <rect x="-19" y="8" width="34" height="8" rx="4" fill="#f8fafc"/>
+                        <circle cx="17" cy="-4" r="5" fill="#ffffff"/>
+                      </g>`
+            },
+            {
+                id: 'pinecone', category: 'ornament', name: '겨울 솔방울',
+                svg: `<g>
+                        <ellipse cx="0" cy="2" rx="12" ry="16" fill="#78350f"/>
+                        <path d="M-9,-6 Q0,0 9,-6 M-11,1 Q0,8 11,1 M-9,8 Q0,15 9,8" fill="none" stroke="#d97706" stroke-width="2"/>
+                        <path d="M-7,-11 Q0,-6 7,-11" fill="none" stroke="#f8fafc" stroke-width="2.5" stroke-linecap="round"/>
+                      </g>`
+            },
+            {
+                id: 'heart_charm', category: 'ornament', name: '러브 하트',
+                svg: `<g>
+                        <path d="M0,17 C-22,2 -22,-16 -9,-16 C-3,-16 0,-11 0,-11 C0,-11 3,-16 9,-16 C22,-16 22,2 0,17 Z" fill="#f43f5e" stroke="#fecdd3" stroke-width="1.8"/>
+                        <circle cx="-6" cy="-7" r="2.5" fill="#ffffff" opacity="0.7"/>
+                      </g>`
+            },
+            {
+                id: 'mini_ribbon', category: 'ornament', name: '골드 리본',
+                svg: `<g>
+                        <path d="M-3,3 L-11,18 L-4,16 L0,6 Z M3,3 L11,18 L4,16 L0,6 Z" fill="#d97706"/>
+                        <ellipse cx="-9" cy="0" rx="9" ry="6" transform="rotate(-15 -9 0)" fill="#fbbf24"/>
+                        <ellipse cx="9" cy="0" rx="9" ry="6" transform="rotate(15 9 0)" fill="#fbbf24"/>
+                        <circle cx="0" cy="1" r="4" fill="#fef08a"/>
+                      </g>`
+            },
+
+            // --- LIGHTS & GARLANDS (Toggleable tree-wide overlays + single bulbs) ---
+            {
+                id: 'garland_warm', category: 'lights', isGarland: true, garlandKey: 'warmLights', name: '따뜻한 알전구 줄',
+                svg: `<g>
+                        <path d="M-18,-6 Q0,10 18,-6" fill="none" stroke="#fde047" stroke-width="2"/>
+                        <circle cx="-12" cy="-1" r="4.5" fill="#fef08a" filter="url(#soft-glow)"/>
+                        <circle cx="0" cy="3" r="4.5" fill="#fef08a" filter="url(#soft-glow)"/>
+                        <circle cx="12" cy="-1" r="4.5" fill="#fef08a" filter="url(#soft-glow)"/>
+                      </g>`
+            },
+            {
+                id: 'garland_color', category: 'lights', isGarland: true, garlandKey: 'colorLights', name: '컬러 파티 전구',
+                svg: `<g>
+                        <path d="M-18,-6 Q0,10 18,-6" fill="none" stroke="#94a3b8" stroke-width="1.8"/>
+                        <circle cx="-12" cy="-1" r="4.5" fill="#f43f5e"/>
+                        <circle cx="0" cy="3" r="4.5" fill="#38bdf8"/>
+                        <circle cx="12" cy="-1" r="4.5" fill="#4ade80"/>
+                      </g>`
+            },
+            {
+                id: 'garland_pearl', category: 'lights', isGarland: true, garlandKey: 'pearlGarland', name: '진주 구슬 가랜드',
+                svg: `<g>
+                        <circle cx="-14" cy="-4" r="3.5" fill="#f8fafc"/><circle cx="-7" cy="1" r="3.5" fill="#e2e8f0"/>
+                        <circle cx="0" cy="3" r="4" fill="#ffffff"/><circle cx="7" cy="1" r="3.5" fill="#e2e8f0"/>
+                        <circle cx="14" cy="-4" r="3.5" fill="#f8fafc"/>
+                      </g>`
+            },
+            {
+                id: 'garland_gold', category: 'lights', isGarland: true, garlandKey: 'goldRibbon', name: '금빛 리본 가랜드',
+                svg: `<g>
+                        <path d="M-18,-5 Q0,12 18,-5" fill="none" stroke="#fbbf24" stroke-width="5" stroke-linecap="round"/>
+                        <path d="M-18,-5 Q0,12 18,-5" fill="none" stroke="#fef08a" stroke-width="1.5" stroke-linecap="round"/>
+                      </g>`
+            },
+            {
+                id: 'single_star_light', category: 'lights', name: '별빛 포인트 등',
+                svg: `<g class="twinkle-warm">
+                        <circle cx="0" cy="0" r="10" fill="#fef08a" opacity="0.35"/>
+                        <polygon points="0,-13 3,-3 13,0 3,3 0,13 -3,3 -13,0 -3,-3" fill="#ffffff"/>
+                      </g>`
+            },
+
+            // --- PRESENTS & UNDER-TREE ITEMS ---
+            {
+                id: 'gift_red', category: 'gift', name: '레드 선물상자', defaultY: 605, defaultScale: 1.1,
+                svg: `<g>
+                        <rect x="-22" y="-16" width="44" height="36" rx="3" fill="#e11d48"/>
+                        <rect x="-24" y="-21" width="48" height="9" rx="2" fill="#f43f5e"/>
+                        <rect x="-5" y="-21" width="10" height="41" fill="#fbbf24"/>
+                        <path d="M0,-21 C-10,-33 -20,-26 -13,-21 C-6,-19 0,-21 0,-21 C0,-21 6,-19 13,-21 C20,-26 10,-33 0,-21 Z" fill="#fbbf24"/>
+                      </g>`
+            },
+            {
+                id: 'gift_green', category: 'gift', name: '그린 선물상자', defaultY: 612, defaultScale: 1.05,
+                svg: `<g>
+                        <rect x="-20" y="-15" width="40" height="34" rx="3" fill="#15803d"/>
+                        <rect x="-4" y="-15" width="8" height="34" fill="#f43f5e"/>
+                        <rect x="-20" y="-2" width="40" height="7" fill="#f43f5e"/>
+                        <circle cx="-6" cy="-18" r="5" fill="#fb7185"/><circle cx="6" cy="-18" r="5" fill="#fb7185"/>
+                      </g>`
+            },
+            {
+                id: 'gift_gold', category: 'gift', name: '골드 롱 선물', defaultY: 616, defaultScale: 1.05,
+                svg: `<g>
+                        <rect x="-27" y="-12" width="54" height="26" rx="3" fill="#f59e0b"/>
+                        <rect x="-27" y="-3" width="54" height="6" fill="#fef3c7"/>
+                        <rect x="-4" y="-12" width="8" height="26" fill="#fef3c7"/>
+                        <path d="M0,-12 L-10,-21 L-2,-18 L0,-12 L2,-18 L10,-21 Z" fill="#ffffff"/>
+                      </g>`
+            },
+            {
+                id: 'gift_blue', category: 'gift', name: '스카이 선물상자', defaultY: 608, defaultScale: 1.0,
+                svg: `<g>
+                        <rect x="-18" y="-18" width="36" height="36" rx="4" fill="#0284c7"/>
+                        <rect x="-4" y="-18" width="8" height="36" fill="#e2e8f0"/>
+                        <rect x="-18" y="-4" width="36" height="8" fill="#e2e8f0"/>
+                        <ellipse cx="-6" cy="-21" rx="6" ry="4" fill="#f8fafc"/><ellipse cx="6" cy="-21" rx="6" ry="4" fill="#f8fafc"/>
+                      </g>`
+            },
+            {
+                id: 'toy_train', category: 'gift', name: '미니 성탄 기차', defaultY: 618, defaultScale: 1.1,
+                svg: `<g>
+                        <rect x="-32" y="-4" width="40" height="18" rx="3" fill="#dc2626"/>
+                        <rect x="-10" y="-18" width="18" height="16" rx="2" fill="#1d4ed8"/>
+                        <rect x="-26" y="-15" width="7" height="12" fill="#334155"/>
+                        <polygon points="-29,-15 -16,-15 -20,-21 -25,-21" fill="#fbbf24"/>
+                        <polygon points="8,14 18,14 8,4" fill="#fbbf24"/>
+                        <circle cx="-21" cy="16" r="6" fill="#1e293b" stroke="#fbbf24" stroke-width="2"/>
+                        <circle cx="-2" cy="16" r="6" fill="#1e293b" stroke="#fbbf24" stroke-width="2"/>
+                        <rect x="12" y="0" width="22" height="14" rx="2" fill="#15803d"/>
+                        <circle cx="23" cy="16" r="5" fill="#1e293b" stroke="#fbbf24" stroke-width="2"/>
+                      </g>`
+            }
+        ];
+
+        // =========================================================================
+        // 3. 12 COUNTRIES HIGH-DETAIL BACKGROUND ILLUSTRATIONS & PARTICLE PROFILES
+        // =========================================================================
+        const COUNTRIES = [
+            {
+                id: 'sydney',
+                name: '호주 시드니',
+                flag: '🇦🇺',
+                season: '한여름 해변 불꽃놀이',
+                fxType: 'fireworks',
+                wishPreset: '한여름의 크리스마스! 호주 시드니에서의 특별한 밤 🎆',
+                desc: '한여름의 크리스마스! 시드니 오페라 하우스와 하버 브리지, 야자수 해변 위로 화려한 불꽃놀이가 펼쳐져요.',
+                renderSVG: () => `
+                    <defs>
+                        <linearGradient id="bg-sydney" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#070b19"/>
+                            <stop offset="35%" stop-color="#1e1b4b"/>
+                            <stop offset="62%" stop-color="#831843"/>
+                            <stop offset="82%" stop-color="#ea580c"/>
+                            <stop offset="100%" stop-color="#fde047"/>
+                        </linearGradient>
+                        <linearGradient id="sydney-water" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#1e1b4b"/>
+                            <stop offset="50%" stop-color="#0c4a6e"/>
+                            <stop offset="100%" stop-color="#082f49"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="600" height="750" fill="url(#bg-sydney)"/>
+                    <!-- Sunset Horizon Glow & Soft Clouds -->
+                    <ellipse cx="320" cy="495" rx="280" ry="70" fill="#fb923c" opacity="0.28" filter="url(#strong-glow)"/>
+                    <path d="M40,210 Q95,192 145,208 Q185,198 220,214 Z" fill="#f472b6" opacity="0.16"/>
+                    <path d="M390,175 Q450,155 510,172 Q550,164 580,178 Z" fill="#fbbf24" opacity="0.15"/>
+
+                    <!-- Detailed Multi-Burst Fireworks -->
+                    <g stroke-linecap="round" filter="url(#soft-glow)">
+                        <g transform="translate(115, 115)" stroke="#fde047" stroke-width="1.8" opacity="0.88">
+                            <line x1="0" y1="-44" x2="0" y2="-12"/><line x1="0" y1="12" x2="0" y2="44"/>
+                            <line x1="-44" y1="0" x2="-12" y2="0"/><line x1="12" y1="0" x2="44" y2="0"/>
+                            <line x1="-31" y1="-31" x2="-9" y2="-9"/><line x1="9" y1="9" x2="31" y2="31"/>
+                            <line x1="31" y1="-31" x2="9" y2="-9"/><line x1="-9" y1="9" x2="-31" y2="31"/>
+                            <circle cx="0" cy="-48" r="2" fill="#fff"/><circle cx="48" cy="0" r="2" fill="#fff"/>
+                            <circle cx="-35" cy="-35" r="2" fill="#f472b6"/><circle cx="35" cy="35" r="2" fill="#f472b6"/>
+                        </g>
+                        <g transform="translate(485, 130)" stroke="#38bdf8" stroke-width="1.6" opacity="0.85">
+                            <line x1="0" y1="-36" x2="0" y2="-8"/><line x1="0" y1="8" x2="0" y2="36"/>
+                            <line x1="-36" y1="0" x2="-8" y2="0"/><line x1="8" y1="0" x2="36" y2="0"/>
+                            <line x1="-25" y1="-25" x2="-7" y2="-7"/><line x1="7" y1="7" x2="25" y2="25"/>
+                            <line x1="25" y1="-25" x2="7" y2="-7"/><line x1="-7" y1="7" x2="-25" y2="25"/>
+                            <circle cx="0" cy="0" r="4" fill="#f472b6"/>
+                        </g>
+                    </g>
+
+                    <!-- Distant North Sydney Skyline -->
+                    <g fill="#1e1b4b" opacity="0.85">
+                        <rect x="18" y="470" width="28" height="65"/><rect x="52" y="452" width="34" height="83"/>
+                        <rect x="92" y="480" width="25" height="55"/><rect x="525" y="478" width="32" height="57"/>
+                        <rect x="562" y="462" width="28" height="73"/>
+                    </g>
+
+                    <!-- Sydney Harbour Bridge with Steel Truss Arch & Stone Pylons -->
+                    <g>
+                        <path d="M35,532 Q190,385 345,532" fill="none" stroke="#1e293b" stroke-width="6"/>
+                        <path d="M35,532 Q190,425 345,532" fill="none" stroke="#334155" stroke-width="4"/>
+                        <!-- Truss Verticals -->
+                        <g stroke="#475569" stroke-width="1.6">
+                            <line x1="75" y1="502" x2="75" y2="532"/><line x1="105" y1="478" x2="105" y2="532"/>
+                            <line x1="135" y1="460" x2="135" y2="532"/><line x1="165" y1="450" x2="165" y2="532"/>
+                            <line x1="190" y1="447" x2="190" y2="532"/><line x1="215" y1="450" x2="215" y2="532"/>
+                            <line x1="245" y1="460" x2="245" y2="532"/><line x1="275" y1="478" x2="275" y2="532"/>
+                            <line x1="305" y1="502" x2="305" y2="532"/>
+                        </g>
+                        <line x1="15" y1="518" x2="362" y2="518" stroke="#64748b" stroke-width="4"/>
+                        <!-- Twin Granite Pylons -->
+                        <rect x="30" y="482" width="18" height="56" fill="#334155"/>
+                        <rect x="332" y="482" width="18" height="56" fill="#334155"/>
+                        <!-- Bridge Warm Deck Lights -->
+                        <g fill="#fde047">
+                            <circle cx="65" cy="516" r="1.5"/><circle cx="110" cy="516" r="1.5"/><circle cx="155" cy="516" r="1.5"/>
+                            <circle cx="200" cy="516" r="1.5"/><circle cx="245" cy="516" r="1.5"/><circle cx="290" cy="516" r="1.5"/>
+                        </g>
+                    </g>
+
+                    <!-- Iconic Sydney Opera House Multi-Shell Architecture -->
+                    <g transform="translate(352, 534)">
+                        <!-- Warm Concert Hall Glass Glow -->
+                        <polygon points="8,0 28,-22 145,-20 165,0" fill="#fbbf24" opacity="0.7"/>
+                        <!-- Layered Ceramic Sails with Ribs -->
+                        <path d="M-4,0 Q8,-65 56,-74 Q42,-28 46,0 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+                        <path d="M14,0 Q26,-48 58,-54 Q48,-20 50,0 Z" fill="#e2e8f0"/>
+                        <path d="M40,0 Q56,-88 114,-94 Q95,-36 98,0 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+                        <path d="M62,0 Q76,-64 116,-68 Q103,-24 104,0 Z" fill="#f1f5f9"/>
+                        <path d="M96,0 Q112,-60 158,-62 Q144,-22 145,0 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+                        <path d="M128,0 Q142,-38 176,-38 Q166,-14 166,0 Z" fill="#e2e8f0"/>
+                        <!-- Podium Concourse -->
+                        <rect x="-16" y="0" width="204" height="11" rx="2" fill="#94a3b8"/>
+                        <line x1="-12" y1="4" x2="184" y2="4" stroke="#475569" stroke-width="1.5"/>
+                    </g>
+
+                    <!-- Sydney Harbour Water & Shimmering Reflections -->
+                    <rect x="0" y="544" width="600" height="86" fill="url(#sydney-water)"/>
+                    <g stroke-linecap="round" opacity="0.55">
+                        <line x1="365" y1="558" x2="525" y2="558" stroke="#fef08a" stroke-width="2.5"/>
+                        <line x1="385" y1="570" x2="505" y2="570" stroke="#fb923c" stroke-width="2"/>
+                        <line x1="410" y1="582" x2="485" y2="582" stroke="#fde047" stroke-width="1.8"/>
+                        <line x1="60" y1="564" x2="180" y2="564" stroke="#f472b6" stroke-width="1.8"/>
+                        <line x1="95" y1="578" x2="230" y2="578" stroke="#38bdf8" stroke-width="1.5"/>
+                    </g>
+
+                    <!-- Summer Beach Shore, Foam Waves & Surfboard -->
+                    <path d="M0,612 Q180,594 360,610 T600,618 L600,635 L0,635 Z" fill="#e0f2fe" opacity="0.7"/>
+                    <path d="M0,618 Q240,598 600,625 L600,750 L0,750 Z" fill="#fde68a"/>
+                    <path d="M0,636 Q280,616 600,645 L600,750 L0,750 Z" fill="#f59e0b" opacity="0.42"/>
+                    <!-- Summer Christmas Surfboard stuck in sand -->
+                    <g transform="translate(525, 625) rotate(14)">
+                        <ellipse cx="0" cy="-26" rx="11" ry="34" fill="#f43f5e" stroke="#ffffff" stroke-width="2.5"/>
+                        <line x1="0" y1="-58" x2="0" y2="6" stroke="#fde047" stroke-width="2.5"/>
+                    </g>
+
+                    <!-- Detailed Tropical Palm Tree Silhouette -->
+                    <g fill="#0f172a">
+                        <path d="M36,675 Q52,545 84,442 L95,445 Q66,548 54,675 Z"/>
+                        <circle cx="84" cy="452" r="5"/><circle cx="93" cy="454" r="5"/>
+                        <path d="M88,445 Q30,420 4,462 Q46,450 88,445 Z"/>
+                        <path d="M88,445 Q42,395 12,412 Q52,426 88,445 Z"/>
+                        <path d="M88,445 Q82,388 58,376 Q78,408 88,445 Z"/>
+                        <path d="M88,445 Q134,398 172,424 Q128,428 88,445 Z"/>
+                        <path d="M88,445 Q142,438 164,478 Q122,458 88,445 Z"/>
+                    </g>
+                `
+            },
+            {
+                id: 'usa',
+                name: '미국 (뉴욕)',
+                flag: '🇺🇸',
+                season: '맨해튼 마천루와 함박눈',
+                fxType: 'snow_heavy',
+                wishPreset: '뉴욕의 반짝이는 불빛 아래 메리 크리스마스! 🗽',
+                desc: '엠파이어 스테이트 빌딩과 크라이슬러 마천루, 록펠러 아이스링크 위로 함박눈이 내리는 뉴욕의 밤',
+                renderSVG: () => `
+                    <defs>
+                        <linearGradient id="bg-usa" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#050811"/>
+                            <stop offset="50%" stop-color="#0f172a"/>
+                            <stop offset="85%" stop-color="#1e293b"/>
+                            <stop offset="100%" stop-color="#334155"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="600" height="750" fill="url(#bg-usa)"/>
+                    <!-- Winter Full Moon & City Sky Glow -->
+                    <circle cx="505" cy="98" r="32" fill="#fef9c3" opacity="0.92" filter="url(#soft-glow)"/>
+                    <ellipse cx="300" cy="520" rx="320" ry="90" fill="#fde047" opacity="0.1" filter="url(#strong-glow)"/>
+
+                    <!-- Back Layer Skyscrapers -->
+                    <g fill="#0b1120" stroke="#1e293b" stroke-width="1">
+                        <rect x="8" y="330" width="58" height="270"/>
+                        <rect x="182" y="310" width="55" height="290"/>
+                        <rect x="372" y="325" width="52" height="275"/>
+                        <rect x="535" y="315" width="60" height="285"/>
+                    </g>
+
+                    <!-- Empire State Building (Left Landmark) -->
+                    <g fill="#111827" stroke="#334155" stroke-width="1.2">
+                        <rect x="82" y="255" width="76" height="340"/>
+                        <rect x="94" y="215" width="52" height="40"/>
+                        <rect x="106" y="188" width="28" height="27"/>
+                        <!-- Holiday Red & Green Lit Spire -->
+                        <rect x="115" y="162" width="10" height="26" fill="#16a34a" stroke="none"/>
+                        <line x1="120" y1="118" x2="120" y2="162" stroke="#ef4444" stroke-width="3.5"/>
+                        <circle cx="120" cy="116" r="3.5" fill="#fef08a" filter="url(#strong-glow)"/>
+                    </g>
+
+                    <!-- Chrysler Building Art Deco Crown (Right Landmark) -->
+                    <g transform="translate(472, 595)">
+                        <rect x="-38" y="-310" width="76" height="310" fill="#111827" stroke="#334155" stroke-width="1.2"/>
+                        <path d="M-32,-310 A32,38 0 0,1 32,-310 Z" fill="#fde68a" opacity="0.85"/>
+                        <path d="M-24,-332 A24,32 0 0,1 24,-332 Z" fill="#fef08a" opacity="0.9"/>
+                        <path d="M-15,-352 A15,25 0 0,1 15,-352 Z" fill="#ffffff"/>
+                        <line x1="0" y1="-375" x2="0" y2="-412" stroke="#e2e8f0" stroke-width="2.5"/>
+                    </g>
+
+                    <!-- Hundreds of Warm Glowing Skyscraper Windows -->
+                    <g fill="#fde047" opacity="0.8">
+                        <rect x="94" y="272" width="6" height="8"/><rect x="108" y="272" width="6" height="8"/><rect x="122" y="272" width="6" height="8"/><rect x="136" y="272" width="6" height="8"/>
+                        <rect x="94" y="292" width="6" height="8"/><rect x="122" y="292" width="6" height="8"/><rect x="136" y="292" width="6" height="8"/>
+                        <rect x="94" y="312" width="6" height="8"/><rect x="108" y="312" width="6" height="8"/><rect x="136" y="312" width="6" height="8"/>
+                        <rect x="108" y="332" width="6" height="8"/><rect x="122" y="332" width="6" height="8"/>
+                        <rect x="94" y="355" width="6" height="8"/><rect x="108" y="355" width="6" height="8"/><rect x="122" y="355" width="6" height="8"/><rect x="136" y="355" width="6" height="8"/>
+                        <rect x="22" y="355" width="6" height="8"/><rect x="38" y="355" width="6" height="8"/><rect x="22" y="382" width="6" height="8"/><rect x="38" y="405" width="6" height="8"/>
+                        <rect x="448" y="305" width="6" height="8"/><rect x="464" y="305" width="6" height="8"/><rect x="480" y="305" width="6" height="8"/><rect x="494" y="305" width="6" height="8"/>
+                        <rect x="448" y="328" width="6" height="8"/><rect x="480" y="328" width="6" height="8"/><rect x="494" y="328" width="6" height="8"/>
+                        <rect x="464" y="352" width="6" height="8"/><rect x="480" y="352" width="6" height="8"/><rect x="448" y="375" width="6" height="8"/><rect x="494" y="375" width="6" height="8"/>
+                        <rect x="550" y="345" width="6" height="8"/><rect x="568" y="345" width="6" height="8"/><rect x="550" y="372" width="6" height="8"/>
+                    </g>
+
+                    <!-- Classic NYC Yellow Cab Hint & Vintage Lamps -->
+                    <g>
+                        <line x1="58" y1="510" x2="58" y2="592" stroke="#1e293b" stroke-width="3.5"/>
+                        <circle cx="58" cy="508" r="8" fill="#fef08a" filter="url(#soft-glow)"/>
+                        <line x1="542" y1="510" x2="542" y2="592" stroke="#1e293b" stroke-width="3.5"/>
+                        <circle cx="542" cy="508" r="8" fill="#fef08a" filter="url(#soft-glow)"/>
+                    </g>
+
+                    <!-- Rockefeller Center Ice Rink & Snow Plaza -->
+                    <path d="M0,588 Q300,568 600,588 L600,750 L0,750 Z" fill="#f1f5f9"/>
+                    <!-- Golden Rink Wall -->
+                    <ellipse cx="300" cy="652" rx="252" ry="52" fill="#d97706" opacity="0.45"/>
+                    <ellipse cx="300" cy="655" rx="244" ry="47" fill="#bae6fd" opacity="0.82"/>
+                    <!-- Skate Ice Streaks -->
+                    <path d="M140,652 Q290,636 450,654 M175,668 Q310,654 425,668" fill="none" stroke="#ffffff" stroke-width="1.8" opacity="0.75"/>
+                `
+            },
+            {
+                id: 'paris',
+                name: '프랑스 파리',
+                flag: '🇫🇷',
+                season: '황금빛 에펠탑과 센강',
+                fxType: 'snow_sparkle',
+                wishPreset: '로맨틱한 파리의 겨울밤, Joyeux Noël! ✨',
+                desc: '황금빛으로 반짝이는 에펠탑과 오스만 양식 지붕, 센강 다리 위로 눈꽃이 흩날리는 파리의 밤',
+                renderSVG: () => `
+                    <defs>
+                        <linearGradient id="bg-paris" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#0f0c29"/>
+                            <stop offset="55%" stop-color="#24243e"/>
+                            <stop offset="100%" stop-color="#3b2f63"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="600" height="750" fill="url(#bg-paris)"/>
+                    <!-- Eiffel Searchlight Beams -->
+                    <polygon points="482,188 210,70 250,35" fill="#fef08a" opacity="0.1"/>
+                    <polygon points="482,188 600,115 600,155" fill="#fef08a" opacity="0.12"/>
+
+                    <!-- Detailed Golden Eiffel Tower -->
+                    <g transform="translate(482, 565)">
+                        <!-- Main Outer Legs & Inner Curves -->
+                        <path d="M-72,0 Q-30,-135 -12,-335 L12,-335 Q30,-135 72,0 L42,0 Q18,-110 6,-220 L-6,-220 Q-18,-110 -42,0 Z" fill="rgba(245, 158, 11, 0.22)" stroke="#fbbf24" stroke-width="3"/>
+                        <!-- Base Decorative Arch -->
+                        <path d="M-44,0 A44,46 0 0,1 44,0" fill="none" stroke="#fde047" stroke-width="3.5"/>
+                        <!-- 1st, 2nd & Top Observation Decks -->
+                        <rect x="-52" y="-98" width="104" height="10" rx="2" fill="#d97706" stroke="#fef08a" stroke-width="1.5"/>
+                        <rect x="-31" y="-202" width="62" height="9" rx="2" fill="#d97706" stroke="#fef08a" stroke-width="1.5"/>
+                        <rect x="-14" y="-338" width="28" height="10" rx="2" fill="#fbbf24" stroke="#ffffff" stroke-width="1.2"/>
+                        <!-- Lattice Cross Bracing -->
+                        <g stroke="#fde047" stroke-width="1.1" opacity="0.75">
+                            <line x1="-45" y1="-98" x2="26" y2="-193"/><line x1="45" y1="-98" x2="-26" y2="-193"/>
+                            <line x1="-36" y1="-145" x2="36" y2="-145"/>
+                            <line x1="-24" y1="-202" x2="10" y2="-328"/><line x1="24" y1="-202" x2="-10" y2="-328"/>
+                            <line x1="-18" y1="-265" x2="18" y2="-265"/>
+                        </g>
+                        <!-- Beacon Spire -->
+                        <line x1="0" y1="-338" x2="0" y2="-382" stroke="#fef08a" stroke-width="3"/>
+                        <circle cx="0" cy="-382" r="5" fill="#ffffff" filter="url(#strong-glow)"/>
+                    </g>
+
+                    <!-- Haussmann Parisian Apartment Silhouette (Left) -->
+                    <g transform="translate(0, 435)">
+                        <rect x="0" y="30" width="148" height="110" fill="#1e1b4b"/>
+                        <polygon points="0,30 18,4 134,4 148,30" fill="#312e81" stroke="#e2e8f0" stroke-width="2"/>
+                        <!-- Chimney Pots & Lit French Windows -->
+                        <rect x="35" y="-8" width="10" height="12" fill="#1e1b4b"/><rect x="95" y="-8" width="10" height="12" fill="#1e1b4b"/>
+                        <g fill="#fde68a" opacity="0.85">
+                            <rect x="22" y="45" width="16" height="26" rx="2"/><rect x="58" y="45" width="16" height="26" rx="2"/><rect x="94" y="45" width="16" height="26" rx="2"/>
+                            <rect x="22" y="84" width="16" height="26" rx="2"/><rect x="58" y="84" width="16" height="26" rx="2"/><rect x="94" y="84" width="16" height="26" rx="2"/>
+                        </g>
+                    </g>
+
+                    <!-- Seine River & Pont Alexandre III Bridge Arches -->
+                    <rect x="0" y="558" width="600" height="44" fill="#17153b"/>
+                    <path d="M135,565 Q235,542 335,565 M335,565 Q435,542 535,565" fill="none" stroke="#94a3b8" stroke-width="5"/>
+                    <line x1="455" y1="572" x2="515" y2="572" stroke="#fde047" stroke-width="2.2" opacity="0.6"/>
+
+                    <!-- Ornate Parisian Street Lamp & Snowy Promenade -->
+                    <g transform="translate(82, 595)">
+                        <line x1="0" y1="0" x2="0" y2="-118" stroke="#0f172a" stroke-width="4.5"/>
+                        <path d="M-16,-106 Q0,-122 16,-106" fill="none" stroke="#0f172a" stroke-width="3"/>
+                        <circle cx="-16" cy="-103" r="7" fill="#fef08a" filter="url(#strong-glow)"/>
+                        <circle cx="16" cy="-103" r="7" fill="#fef08a" filter="url(#strong-glow)"/>
+                        <circle cx="0" cy="-120" r="8" fill="#fef9c3" filter="url(#strong-glow)"/>
+                    </g>
+                    <path d="M0,592 Q300,574 600,596 L600,750 L0,750 Z" fill="#f8fafc"/>
+                    <path d="M0,610 Q300,592 600,615 L600,750 L0,750 Z" fill="#e2e8f0" opacity="0.6"/>
+                `
+            },
+            {
+                id: 'italy',
+                name: '이탈리아 (로마)',
+                flag: '🇮🇹',
+                season: '콜로세움과 로마 광장',
+                fxType: 'snow_soft',
+                wishPreset: '로마의 따뜻한 불빛 아래 Buon Natale! 🏛️',
+                desc: '황금빛 아치 조명이 켜진 콜로세움과 로마 소나무, 포근한 눈이 내리는 고풍스러운 유럽 광장',
+                renderSVG: () => `
+                    <defs>
+                        <linearGradient id="bg-italy" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#141115"/>
+                            <stop offset="52%" stop-color="#2e211b"/>
+                            <stop offset="100%" stop-color="#6b3410"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="600" height="750" fill="url(#bg-italy)"/>
+                    <!-- Distant St. Peter's Basilica Dome Silhouette -->
+                    <g transform="translate(95, 555)" fill="#1c1917" opacity="0.85">
+                        <rect x="-45" y="-38" width="90" height="38"/>
+                        <path d="M-32,-38 A32,36 0 0,1 32,-38 Z"/>
+                        <rect x="-6" y="-82" width="12" height="12"/>
+                        <line x1="0" y1="-82" x2="0" y2="-94" stroke="#78350f" stroke-width="2"/>
+                    </g>
+
+                    <!-- Roman Stone Pines (Pinus Pinea) Silhouettes -->
+                    <g fill="#1c1917">
+                        <rect x="44" y="485" width="7" height="95"/>
+                        <ellipse cx="48" cy="478" rx="38" ry="16"/>
+                        <ellipse cx="32" cy="484" rx="22" ry="11"/>
+                    </g>
+
+                    <!-- Detailed 3-Tier Roman Colosseum with Stepped Broken Outer Wall -->
+                    <g transform="translate(335, 425)">
+                        <path d="M0,165 L0,25 L145,25 L168,58 L205,58 L225,95 L252,95 L252,165 Z" fill="#3f3630" stroke="#78716c" stroke-width="1.5"/>
+                        <!-- Tier Horizontal Cornices -->
+                        <line x1="0" y1="68" x2="205" y2="68" stroke="#78716c" stroke-width="2"/>
+                        <line x1="0" y1="112" x2="252" y2="112" stroke="#78716c" stroke-width="2"/>
+                        <!-- Warm Illuminated Roman Arches (3 Floors) -->
+                        <g fill="#fbbf24" opacity="0.85">
+                            <path d="M16,64 L16,44 A8,8 0 0,1 32,44 L32,64 Z"/>
+                            <path d="M46,64 L46,44 A8,8 0 0,1 62,44 L62,64 Z"/>
+                            <path d="M76,64 L76,44 A8,8 0 0,1 92,44 L92,64 Z"/>
+                            <path d="M106,64 L106,44 A8,8 0 0,1 122,44 L122,64 Z"/>
+
+                            <path d="M16,108 L16,86 A8,8 0 0,1 32,86 L32,108 Z"/>
+                            <path d="M46,108 L46,86 A8,8 0 0,1 62,86 L62,108 Z"/>
+                            <path d="M76,108 L76,86 A8,8 0 0,1 92,86 L92,108 Z"/>
+                            <path d="M106,108 L106,86 A8,8 0 0,1 122,86 L122,108 Z"/>
+                            <path d="M136,108 L136,86 A8,8 0 0,1 152,86 L152,108 Z"/>
+                            <path d="M166,108 L166,86 A8,8 0 0,1 182,86 L182,108 Z"/>
+
+                            <path d="M16,156 L16,130 A8,8 0 0,1 32,130 L32,156 Z"/>
+                            <path d="M46,156 L46,130 A8,8 0 0,1 62,130 L62,156 Z"/>
+                            <path d="M76,156 L76,130 A8,8 0 0,1 92,130 L92,156 Z"/>
+                            <path d="M106,156 L106,130 A8,8 0 0,1 122,130 L122,156 Z"/>
+                            <path d="M136,156 L136,130 A8,8 0 0,1 152,130 L152,156 Z"/>
+                            <path d="M166,156 L166,130 A8,8 0 0,1 182,130 L182,156 Z"/>
+                            <path d="M196,156 L196,130 A8,8 0 0,1 212,130 L212,156 Z"/>
+                        </g>
+                    </g>
+
+                    <!-- Festive Overhead Roman Piazza Garland & Warm Bulbs -->
+                    <path d="M0,180 Q150,235 300,195 Q450,235 600,175" fill="none" stroke="#15803d" stroke-width="5"/>
+                    <g fill="#fef08a" filter="url(#soft-glow)">
+                        <circle cx="75" cy="204" r="4.5"/><circle cx="150" cy="215" r="4.5"/><circle cx="225" cy="210" r="4.5"/>
+                        <circle cx="300" cy="197" r="5" fill="#ef4444"/>
+                        <circle cx="375" cy="210" r="4.5"/><circle cx="450" cy="215" r="4.5"/><circle cx="525" cy="200" r="4.5"/>
+                    </g>
+
+                    <!-- Snow-dusted Travertine Cobblestone Piazza -->
+                    <path d="M0,590 Q300,574 600,590 L600,750 L0,750 Z" fill="#e7e5e4"/>
+                    <path d="M0,614 Q300,598 600,614 L600,750 L0,750 Z" fill="#d6d3d1" opacity="0.55"/>
+                `
+            },
+            {
+                id: 'japan',
+                name: '일본 (도쿄)',
+                flag: '🇯🇵',
+                season: '도쿄타워와 후지산 설경',
+                fxType: 'snow_sparkle',
+                wishPreset: '반짝이는 겨울 일루미네이션과 함께 메리 크리스마스! 🗼',
+                desc: '만년설이 빛나는 후지산과 붉은 도쿄타워, 푸른 겨울 일루미네이션 가로수가 빛나는 도쿄의 밤',
+                renderSVG: () => `
+                    <defs>
+                        <linearGradient id="bg-japan" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#070b19"/>
+                            <stop offset="55%" stop-color="#172554"/>
+                            <stop offset="100%" stop-color="#312e81"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="600" height="750" fill="url(#bg-japan)"/>
+                    <circle cx="115" cy="108" r="30" fill="#fef9c3" opacity="0.88" filter="url(#soft-glow)"/>
+
+                    <!-- Majestic Snow-Capped Mt. Fuji with Ridges -->
+                    <g>
+                        <path d="M-45,580 Q75,510 142,402 L182,402 Q255,512 375,580 Z" fill="#1e293b"/>
+                        <path d="M142,402 L182,402 Q204,435 224,458 L196,448 L178,466 L162,448 L145,464 L124,448 L98,456 Q122,432 142,402 Z" fill="#f8fafc"/>
+                        <path d="M162,402 L182,402 L224,458 L196,448 L178,466 Z" fill="#cbd5e1" opacity="0.65"/>
+                    </g>
+
+                    <!-- Tokyo Midtown City Skyline -->
+                    <g fill="#0f172a" opacity="0.9">
+                        <rect x="20" y="510" width="35" height="75"/><rect x="62" y="492" width="42" height="93"/>
+                        <rect x="385" y="502" width="38" height="83"/><rect x="538" y="488" width="45" height="97"/>
+                    </g>
+
+                    <!-- Detailed Red & White Lattice Tokyo Tower -->
+                    <g transform="translate(486, 582)">
+                        <path d="M-58,0 Q-22,-135 -8,-300 L8,-300 Q22,-135 58,0 L35,0 Q14,-110 4,-220 L-4,-220 Q-14,-110 -35,0 Z" fill="#ef4444" stroke="#fca5a5" stroke-width="1"/>
+                        <!-- White Bands -->
+                        <path d="M-24,-135 L24,-135 L18,-178 L-18,-178 Z" fill="#f8fafc"/>
+                        <path d="M-12,-235 L12,-235 L9,-272 L-9,-272 Z" fill="#f8fafc"/>
+                        <!-- Main & Top Observation Decks -->
+                        <rect x="-36" y="-105" width="72" height="16" rx="2" fill="#f8fafc" stroke="#ef4444" stroke-width="1.5"/>
+                        <!-- Pink Heart Illumination on Main Deck -->
+                        <circle cx="-3" cy="-97" r="3" fill="#f43f5e"/><circle cx="3" cy="-97" r="3" fill="#f43f5e"/>
+                        <rect x="-18" y="-215" width="36" height="11" rx="2" fill="#fde047"/>
+                        <!-- Antenna Spire -->
+                        <line x1="0" y1="-300" x2="0" y2="-352" stroke="#ef4444" stroke-width="4"/>
+                        <line x1="0" y1="-325" x2="0" y2="-342" stroke="#ffffff" stroke-width="4"/>
+                        <circle cx="0" cy="-354" r="4.5" fill="#fef08a" filter="url(#strong-glow)"/>
+                    </g>
+
+                    <!-- Roppongi Keyakizaka Blue-White Winter Illumination Trees -->
+                    <g filter="url(#soft-glow)">
+                        <line x1="72" y1="555" x2="72" y2="590" stroke="#334155" stroke-width="3.5"/>
+                        <circle cx="72" cy="538" r="22" fill="#38bdf8" opacity="0.38"/>
+                        <circle cx="65" cy="534" r="2" fill="#fff"/><circle cx="78" cy="542" r="2" fill="#fff"/><circle cx="72" cy="526" r="2" fill="#bae6fd"/>
+                    </g>
+
+                    <path d="M0,584 Q300,568 600,588 L600,750 L0,750 Z" fill="#e2e8f0"/>
+                `
+            },
+            {
+                id: 'uk',
+                name: '영국 (런던)',
+                flag: '🇬🇧',
+                season: '빅벤과 런던아이 설경',
+                fxType: 'snow_heavy',
+                wishPreset: '포근하게 눈 내리는 런던에서 Happy Christmas! 🕰️',
+                desc: '황금빛 시계탑 빅벤과 런던아이 대관람차, 빨간 공중전화 부스 위로 눈이 내리는 템스강의 밤',
+                renderSVG: () => `
+                    <defs>
+                        <linearGradient id="bg-uk" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#070d1f"/>
+                            <stop offset="60%" stop-color="#162447"/>
+                            <stop offset="100%" stop-color="#2c3e66"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="600" height="750" fill="url(#bg-uk)"/>
+
+                    <!-- Glowing Blue/Violet London Eye Ferris Wheel (Right Background) -->
+                    <g transform="translate(485, 458)">
+                        <circle cx="0" cy="0" r="76" fill="none" stroke="#38bdf8" stroke-width="3" opacity="0.75" filter="url(#soft-glow)"/>
+                        <circle cx="0" cy="0" r="68" fill="none" stroke="#bae6fd" stroke-width="1" opacity="0.5"/>
+                        <g stroke="#38bdf8" stroke-width="1" opacity="0.45">
+                            <line x1="-76" y1="0" x2="76" y2="0"/><line x1="0" y1="-76" x2="0" y2="76"/>
+                            <line x1="-54" y1="-54" x2="54" y2="54"/><line x1="-54" y1="54" x2="54" y2="-54"/>
+                        </g>
+                        <!-- Passenger Capsules -->
+                        <g fill="#e0f2fe">
+                            <ellipse cx="0" cy="-78" rx="5" ry="3"/><ellipse cx="55" cy="-55" rx="5" ry="3"/>
+                            <ellipse cx="78" cy="0" rx="5" ry="3"/><ellipse cx="55" cy="55" rx="5" ry="3"/>
+                            <ellipse cx="-55" cy="-55" rx="5" ry="3"/><ellipse cx="-78" cy="0" rx="5" ry="3"/>
+                        </g>
+                        <!-- A-Frame Support Legs -->
+                        <line x1="0" y1="0" x2="-36" y2="105" stroke="#475569" stroke-width="4.5"/>
+                        <line x1="0" y1="0" x2="36" y2="105" stroke="#475569" stroke-width="4.5"/>
+                    </g>
+
+                    <!-- Elizabeth Tower (Big Ben) & Houses of Parliament (Left) -->
+                    <g transform="translate(86, 560)">
+                        <!-- Parliament Wing -->
+                        <rect x="24" y="-75" width="95" height="75" fill="#1e293b" stroke="#475569" stroke-width="1"/>
+                        <g fill="#fbbf24" opacity="0.65">
+                            <rect x="36" y="-56" width="6" height="18"/><rect x="52" y="-56" width="6" height="18"/>
+                            <rect x="68" y="-56" width="6" height="18"/><rect x="84" y="-56" width="6" height="18"/>
+                        </g>
+                        <!-- Big Ben Tower Shaft -->
+                        <rect x="-26" y="-235" width="52" height="235" fill="#1e293b" stroke="#64748b" stroke-width="1.2"/>
+                        <line x1="-12" y1="-190" x2="-12" y2="-10" stroke="#334155" stroke-width="1.5"/>
+                        <line x1="12" y1="-190" x2="12" y2="-10" stroke="#334155" stroke-width="1.5"/>
+                        <!-- Clock Housing -->
+                        <rect x="-32" y="-250" width="64" height="56" rx="2" fill="#334155" stroke="#fbbf24" stroke-width="1.2"/>
+                        <circle cx="0" cy="-222" r="20" fill="#fef9c3" stroke="#d97706" stroke-width="2.5" filter="url(#soft-glow)"/>
+                        <line x1="0" y1="-222" x2="0" y2="-235" stroke="#0f172a" stroke-width="2.2"/>
+                        <line x1="0" y1="-222" x2="10" y2="-222" stroke="#0f172a" stroke-width="2.2"/>
+                        <!-- Gothic Spire -->
+                        <polygon points="-30,-250 0,-312 30,-250" fill="#1e293b"/>
+                        <polygon points="-12,-312 0,-345 12,-312" fill="#334155"/>
+                        <line x1="0" y1="-345" x2="0" y2="-362" stroke="#fbbf24" stroke-width="2"/>
+                    </g>
+
+                    <!-- River Thames & Golden Reflections -->
+                    <rect x="0" y="558" width="600" height="44" fill="#0a1122"/>
+                    <line x1="55" y1="572" x2="125" y2="572" stroke="#fde047" stroke-width="2" opacity="0.5"/>
+                    <line x1="445" y1="574" x2="525" y2="574" stroke="#38bdf8" stroke-width="2" opacity="0.5"/>
+
+                    <!-- Snowy Embankment & Iconic Red London Telephone Box -->
+                    <path d="M0,595 Q300,580 600,598 L600,750 L0,750 Z" fill="#f1f5f9"/>
+                    <g transform="translate(535, 598)">
+                        <rect x="-15" y="-44" width="30" height="48" rx="2" fill="#dc2626" stroke="#991b1b" stroke-width="1.2"/>
+                        <path d="M-16,-44 Q0,-51 16,-44 Z" fill="#f8fafc"/>
+                        <rect x="-10" y="-36" width="20" height="32" fill="#fef08a" opacity="0.75"/>
+                        <line x1="0" y1="-36" x2="0" y2="-4" stroke="#dc2626" stroke-width="1.8"/>
+                        <line x1="-10" y1="-20" x2="10" y2="-20" stroke="#dc2626" stroke-width="1.8"/>
+                    </g>
+                `
+            },
+            {
+                id: 'swiss',
+                name: '스위스 (알프스)',
+                flag: '🇨🇭',
+                season: '마테호른과 빨간 열차',
+                fxType: 'snow_heavy',
+                wishPreset: '눈 덮인 스위스 알프스 산장에서 포근한 크리스마스! 🏔️',
+                desc: '웅장한 알프스 마테호른 설산과 돌다리를 건너는 빨간 알프스 열차, 벽난로 연기 피어오르는 샬레',
+                renderSVG: () => `
+                    <defs>
+                        <linearGradient id="bg-swiss" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#051322"/>
+                            <stop offset="55%" stop-color="#0f3460"/>
+                            <stop offset="100%" stop-color="#1e5f74"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="600" height="750" fill="url(#bg-swiss)"/>
+                    <!-- Crisp Alpine Stars & Crescent Moon -->
+                    <circle cx="95" cy="95" r="26" fill="#fef9c3" opacity="0.9" filter="url(#soft-glow)"/>
+
+                    <!-- Matterhorn-Style Dramatic 3D Shaded Alpine Peaks -->
+                    <g>
+                        <!-- Left Peak -->
+                        <polygon points="-40,545 128,240 285,545" fill="#f1f5f9"/>
+                        <polygon points="128,240 165,375 285,545" fill="#94a3b8"/>
+                        <!-- Iconic Jagged Right Peak -->
+                        <polygon points="260,545 462,195 645,545" fill="#ffffff"/>
+                        <polygon points="462,195 495,330 645,545" fill="#64748b"/>
+                        <polygon points="462,195 435,285 495,330" fill="#cbd5e1"/>
+                    </g>
+
+                    <!-- Landwasser Stone Viaduct & Red Swiss Glacier Express Train -->
+                    <g transform="translate(0, 492)">
+                        <path d="M0,22 L255,22 L255,58 L0,58 Z" fill="#334155"/>
+                        <g fill="#0f3460">
+                            <path d="M18,58 L18,32 A14,14 0 0,1 46,32 L46,58 Z"/>
+                            <path d="M68,58 L68,32 A14,14 0 0,1 96,32 L96,58 Z"/>
+                            <path d="M118,58 L118,32 A14,14 0 0,1 146,32 L146,58 Z"/>
+                            <path d="M168,58 L168,32 A14,14 0 0,1 196,32 L196,58 Z"/>
+                        </g>
+                        <!-- Red Swiss Train Cars with Warm Windows -->
+                        <rect x="28" y="8" width="48" height="14" rx="2" fill="#dc2626"/>
+                        <rect x="80" y="8" width="48" height="14" rx="2" fill="#dc2626"/>
+                        <rect x="132" y="8" width="48" height="14" rx="2" fill="#dc2626"/>
+                        <g fill="#fef08a">
+                            <rect x="34" y="11" width="9" height="6"/><rect x="48" y="11" width="9" height="6"/><rect x="62" y="11" width="9" height="6"/>
+                            <rect x="86" y="11" width="9" height="6"/><rect x="100" y="11" width="9" height="6"/><rect x="114" y="11" width="9" height="6"/>
+                            <rect x="138" y="11" width="9" height="6"/><rect x="152" y="11" width="9" height="6"/><rect x="166" y="11" width="9" height="6"/>
+                        </g>
+                    </g>
+
+                    <!-- Detailed Cozy Swiss Wooden Chalet -->
+                    <g transform="translate(490, 562)">
+                        <!-- Chimney & Soft Smoke -->
+                        <rect x="24" y="-82" width="13" height="26" fill="#57534e"/>
+                        <circle cx="32" cy="-92" r="6" fill="#e2e8f0" opacity="0.4"/>
+                        <circle cx="38" cy="-105" r="9" fill="#e2e8f0" opacity="0.28"/>
+                        <!-- Timber Body & Balcony -->
+                        <polygon points="-52,-42 0,-78 52,-42 52,12 -52,12" fill="#451a03" stroke="#78350f" stroke-width="1.5"/>
+                        <line x1="-48" y1="-28" x2="48" y2="-28" stroke="#78350f" stroke-width="3"/>
+                        <!-- Thick Snow-Covered Roof -->
+                        <path d="M-66,-38 L0,-84 L66,-38" fill="none" stroke="#f8fafc" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+                        <!-- Glowing Paned Windows -->
+                        <rect x="-34" y="-20" width="20" height="18" rx="2" fill="#fde047" filter="url(#soft-glow)"/>
+                        <rect x="14" y="-20" width="20" height="18" rx="2" fill="#fde047" filter="url(#soft-glow)"/>
+                        <rect x="-8" y="-56" width="16" height="14" rx="2" fill="#fde047" filter="url(#soft-glow)"/>
+                    </g>
+
+                    <!-- Rolling Alpine Snow Slopes -->
+                    <path d="M0,552 Q240,528 600,572 L600,750 L0,750 Z" fill="#f8fafc"/>
+                    <path d="M0,582 Q310,556 600,598 L600,750 L0,750 Z" fill="#e2e8f0" opacity="0.7"/>
+                `
+            },
+            {
+                id: 'korea',
+                name: '한국 (서울)',
+                flag: '🇰🇷',
+                season: '남산타워와 고궁의 설경',
+                fxType: 'snow_soft',
+                wishPreset: '한국 서울에서 보내는 따뜻하고 행복한 크리스마스! 🇰🇷',
+                desc: '성곽길 조명이 빛나는 남산서울타워와 눈 덮인 전통 한옥 기와지붕, 청사초롱이 반짝이는 서울의 겨울밤',
+                renderSVG: () => `
+                    <defs>
+                        <linearGradient id="bg-korea" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#070b16"/>
+                            <stop offset="55%" stop-color="#172554"/>
+                            <stop offset="100%" stop-color="#334155"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="600" height="750" fill="url(#bg-korea)"/>
+                    <!-- Full Winter Moon over Seoul -->
+                    <circle cx="108" cy="108" r="34" fill="#fef3c7" opacity="0.92" filter="url(#soft-glow)"/>
+
+                    <!-- Namsan Mountain & Glowing Fortress Wall (한양도성 성곽길) -->
+                    <path d="M240,590 Q465,392 640,590 Z" fill="#0f172a"/>
+                    <path d="M315,545 Q405,468 475,445" fill="none" stroke="#fbbf24" stroke-width="2.5" stroke-dasharray="6 4" opacity="0.75" filter="url(#soft-glow)"/>
+
+                    <!-- Detailed N Seoul Tower -->
+                    <g transform="translate(485, 435)">
+                        <!-- Base Pavilion -->
+                        <rect x="-24" y="-12" width="48" height="14" rx="2" fill="#1e293b"/>
+                        <!-- Concrete Shaft -->
+                        <rect x="-6" y="-118" width="12" height="106" fill="#e2e8f0"/>
+                        <!-- Lower & Main Observation Pods (Lit Blue/Emerald for Clean Air Night) -->
+                        <rect x="-15" y="-108" width="30" height="8" rx="2" fill="#38bdf8"/>
+                        <polygon points="-22,-118 22,-118 16,-142 -16,-142" fill="#0284c7" stroke="#bae6fd" stroke-width="1" filter="url(#soft-glow)"/>
+                        <line x1="-17" y1="-130" x2="17" y2="-130" stroke="#fef08a" stroke-width="2"/>
+                        <!-- Steel Lattice Mast -->
+                        <polygon points="-5,-142 5,-142 1.5,-188 -1.5,-188" fill="#f8fafc"/>
+                        <circle cx="0" cy="-190" r="4" fill="#f43f5e" filter="url(#strong-glow)"/>
+                    </g>
+
+                    <!-- Traditional Korean Hanok Pavilion & Stone Wall (Left) -->
+                    <g transform="translate(105, 576)">
+                        <!-- Traditional Stone 담장 with Snow Cap -->
+                        <rect x="-105" y="-16" width="215" height="24" fill="#44403c"/>
+                        <path d="M-105,-16 L110,-16" stroke="#f8fafc" stroke-width="4"/>
+                        <!-- Wooden Pillars & Changhoji Warm Paper Doors -->
+                        <rect x="-58" y="-48" width="116" height="44" fill="#451a03"/>
+                        <g fill="#fde68a" stroke="#78350f" stroke-width="1.2">
+                            <rect x="-42" y="-38" width="24" height="26"/>
+                            <rect x="-12" y="-38" width="24" height="26"/>
+                            <rect x="18" y="-38" width="24" height="26"/>
+                        </g>
+                        <!-- Curved Giwa Roof with Dancheong Eaves & Snow -->
+                        <path d="M-82,-46 Q0,-66 82,-46 L62,-74 Q0,-64 -62,-74 Z" fill="#1e293b" stroke="#cbd5e1" stroke-width="1.5"/>
+                        <path d="M-84,-46 Q0,-65 84,-46" fill="none" stroke="#f8fafc" stroke-width="5" stroke-linecap="round"/>
+                        <path d="M-62,-74 Q0,-65 62,-74" fill="none" stroke="#f8fafc" stroke-width="4" stroke-linecap="round"/>
+                        <!-- Glowing Cheongsachorong (청사초롱) Lanterns -->
+                        <g filter="url(#soft-glow)">
+                            <rect x="-68" y="-42" width="9" height="7" rx="2" fill="#e11d48"/>
+                            <rect x="-68" y="-35" width="9" height="7" rx="2" fill="#2563eb"/>
+                            <rect x="59" y="-42" width="9" height="7" rx="2" fill="#e11d48"/>
+                            <rect x="59" y="-35" width="9" height="7" rx="2" fill="#2563eb"/>
+                        </g>
+                    </g>
+
+                    <!-- Snowy Courtyard -->
+                    <path d="M0,588 Q300,570 600,590 L600,750 L0,750 Z" fill="#f8fafc"/>
+                    <path d="M0,608 Q300,592 600,612 L600,750 L0,750 Z" fill="#e2e8f0" opacity="0.65"/>
+                `
+            },
+            {
+                id: 'canada',
+                name: '캐나다',
+                flag: '🇨🇦',
+                season: '로키산맥과 오로라 호수',
+                fxType: 'snow_sparkle',
+                wishPreset: '캐나다의 신비로운 오로라 아래 소원이 이루어지길! 🌌',
+                desc: '밤하늘을 물들이는 에메랄드·보랏빛 오로라와 로키산맥, 얼어붙은 호숫가 통나무집의 겨울밤',
+                renderSVG: () => `
+                    <defs>
+                        <linearGradient id="bg-canada" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#020617"/>
+                            <stop offset="55%" stop-color="#064e3b"/>
+                            <stop offset="100%" stop-color="#0f172a"/>
+                        </linearGradient>
+                        <linearGradient id="aurora-curtain-1" x1="0" y1="0" x2="1" y2="0.3">
+                            <stop offset="0%" stop-color="#10b981" stop-opacity="0.08"/>
+                            <stop offset="35%" stop-color="#34d399" stop-opacity="0.72"/>
+                            <stop offset="70%" stop-color="#2dd4bf" stop-opacity="0.58"/>
+                            <stop offset="100%" stop-color="#a855f7" stop-opacity="0.25"/>
+                        </linearGradient>
+                        <linearGradient id="aurora-curtain-2" x1="0" y1="0" x2="1" y2="0">
+                            <stop offset="0%" stop-color="#a855f7" stop-opacity="0.1"/>
+                            <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.55"/>
+                            <stop offset="100%" stop-color="#34d399" stop-opacity="0.15"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="600" height="750" fill="url(#bg-canada)"/>
+
+                    <!-- Multi-Layered Northern Lights Curtains -->
+                    <path d="M-30,225 Q140,80 310,175 T630,115 L630,255 Q460,305 305,235 T-30,295 Z" fill="url(#aurora-curtain-1)" filter="url(#strong-glow)"/>
+                    <path d="M-20,135 Q195,35 385,125 T625,75 L625,165 Q395,200 205,118 T-20,190 Z" fill="url(#aurora-curtain-2)"/>
+
+                    <!-- Canadian Rockies Snow Peaks -->
+                    <polygon points="-20,535 105,365 230,535" fill="#1e293b"/>
+                    <polygon points="105,365 142,425 108,415 80,432" fill="#e2e8f0"/>
+                    <polygon points="365,535 495,345 625,535" fill="#1e293b"/>
+                    <polygon points="495,345 538,415 500,404 462,422" fill="#f1f5f9"/>
+
+                    <!-- Boreal Spruce Forest & Cozy Log Cabin -->
+                    <g fill="#022c22">
+                        <polygon points="38,445 8,545 68,545"/><polygon points="82,468 56,545 108,545"/>
+                        <polygon points="518,460 490,545 546,545"/><polygon points="562,438 528,545 596,545"/>
+                    </g>
+                    <g transform="translate(115, 536)">
+                        <rect x="-26" y="-22" width="52" height="26" fill="#451a03"/>
+                        <polygon points="-34,-20 0,-44 34,-20" fill="#f8fafc"/>
+                        <rect x="-14" y="-14" width="11" height="10" fill="#fde047" filter="url(#soft-glow)"/>
+                        <rect x="4" y="-14" width="11" height="10" fill="#fde047" filter="url(#soft-glow)"/>
+                    </g>
+
+                    <!-- Emerald Aurora Reflection Lake & Snowy Shore -->
+                    <rect x="0" y="538" width="600" height="54" fill="#042f2e"/>
+                    <ellipse cx="300" cy="560" rx="220" ry="14" fill="#34d399" opacity="0.22" filter="url(#soft-glow)"/>
+                    <path d="M0,584 Q300,568 600,588 L600,750 L0,750 Z" fill="#f1f5f9"/>
+                `
+            },
+            {
+                id: 'singapore',
+                name: '싱가포르',
+                flag: '🇸🇬',
+                season: '마리나 베이 열대 야경',
+                fxType: 'tropical_stars',
+                wishPreset: '화려하게 빛나는 싱가포르의 열대 크리스마스 밤! 🌴',
+                desc: '레이저 쇼가 펼쳐지는 마리나 베이 샌즈와 가든스 바이 더 베이 슈퍼트리의 환상적인 열대 야경',
+                renderSVG: () => `
+                    <defs>
+                        <linearGradient id="bg-sg" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#060814"/>
+                            <stop offset="52%" stop-color="#1e1b4b"/>
+                            <stop offset="100%" stop-color="#581c87"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="600" height="750" fill="url(#bg-sg)"/>
+
+                    <!-- Spectra Laser Light Beams from Marina Bay Sands -->
+                    <g opacity="0.18" stroke-width="3">
+                        <line x1="88" y1="395" x2="220" y2="65" stroke="#38bdf8"/>
+                        <line x1="100" y1="395" x2="340" y2="85" stroke="#e879f9"/>
+                        <line x1="76" y1="395" x2="45" y2="75" stroke="#2dd4bf"/>
+                    </g>
+
+                    <!-- Marina Bay Sands 3 Curved Towers, SkyPark Ship & ArtScience Lotus -->
+                    <g transform="translate(88, 548)">
+                        <path d="M-50,0 L-44,-148 L-22,-148 L-26,0 Z" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+                        <path d="M-12,0 L-10,-148 L12,-148 L10,0 Z" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+                        <path d="M26,0 L22,-148 L44,-148 L50,0 Z" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+                        <!-- Lit Window Strips -->
+                        <g stroke="#bae6fd" stroke-width="1" opacity="0.55">
+                            <line x1="-35" y1="-138" x2="-35" y2="-10"/><line x1="0" y1="-138" x2="0" y2="-10"/><line x1="35" y1="-138" x2="35" y2="-10"/>
+                        </g>
+                        <!-- SkyPark Ship Top -->
+                        <path d="M-60,-148 L68,-148 Q84,-148 64,-135 L-56,-135 Z" fill="#0284c7" stroke="#7dd3fc" stroke-width="1.2"/>
+                        <!-- ArtScience Lotus Museum -->
+                        <path d="M62,0 Q48,-24 58,-42 Q68,-24 72,-18 Q78,-34 88,-46 Q92,-24 85,0 Z" fill="#f8fafc" opacity="0.9"/>
+                    </g>
+
+                    <!-- Gardens by the Bay Supertree Grove & Skyway -->
+                    <g transform="translate(492, 555)">
+                        <!-- Back Smaller Supertree -->
+                        <path d="M-62,0 Q-58,-40 -76,-68 L-38,-68 Q-54,-40 -50,0" fill="rgba(168,85,247,0.3)" stroke="#c084fc" stroke-width="1.5"/>
+                        <ellipse cx="-57" cy="-68" rx="22" ry="5" fill="#e879f9" opacity="0.65"/>
+                        <!-- Skyway Bridge -->
+                        <path d="M-55,-52 Q-26,-42 0,-65" fill="none" stroke="#fde047" stroke-width="2"/>
+                        <!-- Main Hero Supertree -->
+                        <path d="M-12,0 Q-5,-58 -36,-105 L36,-105 Q5,-58 12,0" fill="rgba(217,70,239,0.32)" stroke="#f0abfc" stroke-width="2"/>
+                        <ellipse cx="0" cy="-105" rx="40" ry="9" fill="#f0abfc" opacity="0.75" filter="url(#soft-glow)"/>
+                        <circle cx="-18" cy="-105" r="2" fill="#fde047"/><circle cx="0" cy="-108" r="2" fill="#fde047"/><circle cx="18" cy="-105" r="2" fill="#fde047"/>
+                    </g>
+
+                    <!-- Shimmering Neon Marina Bay Water & Waterfront Promenade -->
+                    <rect x="0" y="548" width="600" height="54" fill="#090d1e"/>
+                    <g stroke-linecap="round" opacity="0.65">
+                        <line x1="42" y1="564" x2="155" y2="564" stroke="#38bdf8" stroke-width="2.5"/>
+                        <line x1="65" y1="576" x2="135" y2="576" stroke="#7dd3fc" stroke-width="1.8"/>
+                        <line x1="435" y1="566" x2="545" y2="566" stroke="#e879f9" stroke-width="2.5"/>
+                        <line x1="455" y1="578" x2="525" y2="578" stroke="#f0abfc" stroke-width="1.8"/>
+                    </g>
+                    <path d="M0,596 Q300,582 600,598 L600,750 L0,750 Z" fill="#1e293b"/>
+                `
+            },
+            {
+                id: 'thailand',
+                name: '태국',
+                flag: '🇹🇭',
+                season: '황금 사원과 소원 풍등',
+                fxType: 'lanterns',
+                wishPreset: '밤하늘 풍등처럼 소원이 떠오르는 태국의 크리스마스! 🏮',
+                desc: '차오프라야강 위로 비치는 황금 사원(왓 아룬)과 밤하늘 가득 떠오르는 수백 개의 따뜻한 소원 풍등',
+                renderSVG: () => `
+                    <defs>
+                        <linearGradient id="bg-thai" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#12091c"/>
+                            <stop offset="52%" stop-color="#3b185f"/>
+                            <stop offset="85%" stop-color="#9a3412"/>
+                            <stop offset="100%" stop-color="#d97706"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="600" height="750" fill="url(#bg-thai)"/>
+
+                    <!-- Glowing Yi Peng Sky Lanterns (Multi-depth for rich export & ambience) -->
+                    <g filter="url(#soft-glow)">
+                        <g transform="translate(95, 125)">
+                            <rect x="-9" y="-12" width="18" height="24" rx="5" fill="#fbbf24"/>
+                            <ellipse cx="0" cy="12" rx="6" ry="2.5" fill="#fef9c3"/>
+                        </g>
+                        <g transform="translate(485, 102)">
+                            <rect x="-10" y="-14" width="20" height="27" rx="5" fill="#fde047"/>
+                            <ellipse cx="0" cy="13" rx="7" ry="3" fill="#ffffff"/>
+                        </g>
+                        <rect x="195" y="75" width="12" height="16" rx="3" fill="#f59e0b"/>
+                        <rect x="415" y="165" width="13" height="18" rx="3" fill="#fbbf24"/>
+                        <rect x="535" y="205" width="15" height="20" rx="4" fill="#fde047"/>
+                        <rect x="55" y="220" width="11" height="15" rx="3" fill="#f59e0b"/>
+                    </g>
+
+                    <!-- Ornate Wat Arun / Royal Thai Golden Temple Spires -->
+                    <g transform="translate(495, 552)" fill="#29120a" stroke="#fbbf24" stroke-width="1.6">
+                        <!-- Stepped Base -->
+                        <polygon points="-68,0 68,0 52,-32 -52,-32"/>
+                        <polygon points="-46,-32 46,-32 32,-72 -32,-72"/>
+                        <polygon points="-26,-72 26,-72 14,-128 -14,-128"/>
+                        <!-- Central Prang Crown Spire -->
+                        <polygon points="-11,-128 11,-128 0,-215"/>
+                        <line x1="0" y1="-215" x2="0" y2="-238" stroke="#fef08a" stroke-width="2"/>
+                        <circle cx="0" cy="-226" r="3" fill="#fef08a"/>
+                        <!-- Flanking Minor Spires -->
+                        <polygon points="-64,0 -42,0 -53,-88"/>
+                        <polygon points="42,0 64,0 53,-88"/>
+                    </g>
+
+                    <!-- Chao Phraya River & Traditional Thai Longtail Boat -->
+                    <rect x="0" y="550" width="600" height="48" fill="#1c1026"/>
+                    <line x1="445" y1="566" x2="545" y2="566" stroke="#fbbf24" stroke-width="2.5" opacity="0.55"/>
+                    <g transform="translate(105, 570)">
+                        <path d="M-42,0 Q0,12 44,-2 Q54,-10 58,-18 Q48,-6 36,-4 Z" fill="#0f172a"/>
+                        <line x1="48" y1="-12" x2="52" y2="-2" stroke="#f43f5e" stroke-width="2"/>
+                    </g>
+
+                    <!-- Tropical Fronds & Warm Riverbank -->
+                    <path d="M0,590 Q300,574 600,594 L600,750 L0,750 Z" fill="#271a14"/>
+                    <g fill="#0f172a">
+                        <path d="M0,450 Q45,442 78,472 Q38,468 0,475 Z"/>
+                        <path d="M0,420 Q52,405 88,432 Q42,432 0,442 Z"/>
+                    </g>
+                `
+            },
+            {
+                id: 'muine',
+                name: '베트남 무이네',
+                flag: '🇻🇳',
+                season: '붉은 사막 샌드듄과 별밤',
+                fxType: 'desert_stars',
+                wishPreset: '베트남 무이네의 별 쏟아지는 모래언덕에서 메리 크리스마스! 🏜️',
+                desc: '은하수와 초승달 아래 펼쳐진 무이네의 하얀·붉은 모래언덕(샌드듄), 사막 지프차와 오아시스 야자수 해변',
+                renderSVG: () => `
+                    <defs>
+                        <linearGradient id="bg-muine" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#040711"/>
+                            <stop offset="42%" stop-color="#1e1b4b"/>
+                            <stop offset="72%" stop-color="#7c2d12"/>
+                            <stop offset="100%" stop-color="#c2410c"/>
+                        </linearGradient>
+                        <linearGradient id="dune-red-light" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#fb923c"/>
+                            <stop offset="55%" stop-color="#ea580c"/>
+                            <stop offset="100%" stop-color="#9a3412"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="600" height="750" fill="url(#bg-muine)"/>
+                    <!-- Diagonal Milky Way Glow & Crescent Moon -->
+                    <ellipse cx="290" cy="175" rx="280" ry="48" transform="rotate(-22 290 175)" fill="#a78bfa" opacity="0.12" filter="url(#strong-glow)"/>
+                    <path d="M485,88 A30,30 0 1,0 518,132 A23,23 0 1,1 485,88 Z" fill="#fef08a" filter="url(#soft-glow)"/>
+
+                    <!-- Mui Ne Fishing Bay & distant squid boat lights -->
+                    <rect x="0" y="498" width="600" height="58" fill="#082f49" opacity="0.82"/>
+                    <circle cx="85" cy="508" r="2" fill="#fef08a"/><circle cx="145" cy="512" r="1.8" fill="#34d399"/><circle cx="430" cy="506" r="2" fill="#fef08a"/>
+
+                    <!-- Sweeping White Sand Dunes (Midground with Wind Ridge Highlight) -->
+                    <path d="M-20,560 Q145,468 355,542 T620,515 L620,645 L-20,645 Z" fill="#fde68a"/>
+                    <path d="M145,506 Q245,512 355,542 L355,645 L-20,645 L-20,560 Z" fill="#d97706" opacity="0.32"/>
+
+                    <!-- Mui Ne Safari Jeep Silhouette on Distant White Dune Crest -->
+                    <g transform="translate(148, 502) rotate(-4)" fill="#1c1917">
+                        <rect x="-16" y="-8" width="32" height="9" rx="1.5"/>
+                        <path d="M-10,-8 L-7,-16 L10,-16 L12,-8 Z" fill="none" stroke="#1c1917" stroke-width="2"/>
+                        <circle cx="-10" cy="2" r="4"/><circle cx="10" cy="2" r="4"/>
+                    </g>
+
+                    <!-- Signature Sculptural Red Sand Dunes (Foreground) -->
+                    <path d="M-20,602 Q215,522 448,588 T620,572 L620,750 L-20,750 Z" fill="url(#dune-red-light)"/>
+                    <path d="M205,556 Q335,565 448,588 L620,572 L620,750 L205,750 Z" fill="#7c2d12" opacity="0.52"/>
+
+                    <!-- Oasis Coconut Palms Framing Right Side -->
+                    <g fill="#1c1917">
+                        <path d="M532,615 Q514,515 492,445 L501,443 Q524,515 545,615 Z"/>
+                        <path d="M496,445 Q450,432 432,462 Q466,452 496,445 Z"/>
+                        <path d="M496,445 Q460,408 438,420 Q472,430 496,445 Z"/>
+                        <path d="M496,445 Q535,412 565,434 Q528,436 496,445 Z"/>
+                        <path d="M496,445 Q544,442 560,474 Q525,456 496,445 Z"/>
+
+                        <path d="M566,625 Q556,555 544,505 L551,504 Q564,554 576,625 Z"/>
+                        <path d="M547,505 Q518,495 506,514 Q528,508 547,505 Z"/>
+                        <path d="M547,505 Q576,486 594,502 Q570,502 547,505 Z"/>
+                    </g>
+                `
+            }
+        ];
+
+        // =========================================================================
+        // 4. TREE & GARLAND SVG RENDERERS
+        // =========================================================================
+        function renderTree(animate = false) {
+            const treeLayer = document.getElementById('tree-layer');
+            const isGreen = state.treeType === 'green';
+            const grad1 = isGreen ? 'url(#green-layer-1)' : 'url(#white-layer-1)';
+            const grad2 = isGreen ? 'url(#green-layer-2)' : 'url(#white-layer-2)';
+            const edgeStroke = isGreen ? 'rgba(134, 239, 172, 0.25)' : 'rgba(255, 255, 255, 0.75)';
+            const snowTrimColor = isGreen ? 'rgba(248, 250, 252, 0.22)' : 'rgba(255, 255, 255, 0.65)';
+
+            treeLayer.innerHTML = `
+                <g id="tree-graphic" class="${animate ? 'tree-enter' : ''}" style="transform-origin: 300px 450px;">
+                    <!-- Soft Ground Shadow under Tree -->
+                    <ellipse cx="300" cy="618" rx="165" ry="24" fill="rgba(0, 0, 0, 0.38)"/>
+
+                    <!-- Wooden Tree Trunk -->
+                    <rect x="274" y="545" width="52" height="72" rx="6" fill="url(#trunk-grad)"/>
+
+                    <!-- Bottom Tier Foliage (Tier 4) -->
+                    <path d="M300,370 L115,565 Q160,582 205,562 Q252,586 300,564 Q348,586 395,562 Q440,582 485,565 Z"
+                          fill="${grad2}" stroke="${edgeStroke}" stroke-width="1.5"/>
+                    <path d="M132,558 Q170,572 205,556 Q252,578 300,558 Q348,578 395,556 Q430,572 468,558"
+                          fill="none" stroke="${snowTrimColor}" stroke-width="5" stroke-linecap="round"/>
+
+                    <!-- Lower-Mid Tier Foliage (Tier 3) -->
+                    <path d="M300,295 L142,475 Q182,492 222,473 Q260,494 300,475 Q340,494 378,473 Q418,492 458,475 Z"
+                          fill="${grad1}" stroke="${edgeStroke}" stroke-width="1.5"/>
+                    <path d="M158,468 Q192,482 222,468 Q260,486 300,469 Q340,486 378,468 Q408,482 442,468"
+                          fill="none" stroke="${snowTrimColor}" stroke-width="4.5" stroke-linecap="round"/>
+
+                    <!-- Upper-Mid Tier Foliage (Tier 2) -->
+                    <path d="M300,225 L175,382 Q208,396 238,380 Q270,398 300,382 Q330,398 362,380 Q392,396 425,382 Z"
+                          fill="${grad2}" stroke="${edgeStroke}" stroke-width="1.5"/>
+                    <path d="M188,376 Q215,388 238,375 Q270,390 300,376 Q330,390 362,375 Q385,388 412,376"
+                          fill="none" stroke="${snowTrimColor}" stroke-width="4" stroke-linecap="round"/>
+
+                    <!-- Top Tier Foliage (Tier 1) -->
+                    <path d="M300,162 L212,292 Q236,304 258,290 Q280,305 300,292 Q320,305 342,290 Q364,304 388,292 Z"
+                          fill="${grad1}" stroke="${edgeStroke}" stroke-width="1.5"/>
+                </g>
+            `;
+        }
+
+        function renderGarlands() {
+            const layer = document.getElementById('garland-layer');
+            let html = '';
+            const twinkleWarmClass = state.twinkleOn ? 'twinkle-warm' : '';
+            const twinkleColorClass = state.twinkleOn ? 'twinkle-color' : '';
+
+            // 1. Gold Ribbon Garland
+            if (state.garlands.goldRibbon) {
+                html += `
+                    <g fill="none" stroke-linecap="round">
+                        <path d="M232,265 Q300,305 375,275" stroke="#f59e0b" stroke-width="7" opacity="0.9"/>
+                        <path d="M232,265 Q300,305 375,275" stroke="#fef08a" stroke-width="2"/>
+                        <path d="M195,355 Q300,408 412,362" stroke="#f59e0b" stroke-width="8" opacity="0.9"/>
+                        <path d="M195,355 Q300,408 412,362" stroke="#fef08a" stroke-width="2.2"/>
+                        <path d="M158,450 Q300,515 448,458" stroke="#f59e0b" stroke-width="9" opacity="0.9"/>
+                        <path d="M158,450 Q300,515 448,458" stroke="#fef08a" stroke-width="2.5"/>
+                    </g>
+                `;
+            }
+
+            // 2. Pearl Bead Garland
+            if (state.garlands.pearlGarland) {
+                const curves = [
+                    { x1: 225, y1: 280, cx: 300, cy: 318, x2: 380, y2: 285, count: 11 },
+                    { x1: 185, y1: 372, cx: 300, cy: 425, x2: 420, y2: 378, count: 15 },
+                    { x1: 145, y1: 472, cx: 300, cy: 538, x2: 460, y2: 480, count: 19 }
+                ];
+                let pearls = '';
+                curves.forEach(c => {
+                    for (let i = 0; i <= c.count; i++) {
+                        const t = i / c.count;
+                        const x = (1 - t) * (1 - t) * c.x1 + 2 * (1 - t) * t * c.cx + t * t * c.x2;
+                        const y = (1 - t) * (1 - t) * c.y1 + 2 * (1 - t) * t * c.cy + t * t * c.y2;
+                        const r = (i % 2 === 0) ? 4.2 : 3.2;
+                        pearls += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.7"/>`;
+                    }
+                });
+                html += `<g>${pearls}</g>`;
+            }
+
+            // 3. Warm Fairy Lights
+            if (state.garlands.warmLights) {
+                const wires = [
+                    { x1: 238, y1: 245, cx: 300, cy: 282, x2: 368, y2: 255, n: 7 },
+                    { x1: 202, y1: 330, cx: 300, cy: 380, x2: 402, y2: 342, n: 9 },
+                    { x1: 168, y1: 425, cx: 300, cy: 485, x2: 438, y2: 435, n: 11 },
+                    { x1: 135, y1: 522, cx: 300, cy: 582, x2: 468, y2: 530, n: 13 }
+                ];
+                let bulbs = '';
+                wires.forEach((w, wi) => {
+                    bulbs += `<path d="M${w.x1},${w.y1} Q${w.cx},${w.cy} ${w.x2},${w.y2}" fill="none" stroke="rgba(253,224,71,0.35)" stroke-width="1.5"/>`;
+                    for (let i = 0; i <= w.n; i++) {
+                        const t = i / w.n;
+                        const x = (1 - t) * (1 - t) * w.x1 + 2 * (1 - t) * t * w.cx + t * t * w.x2;
+                        const y = (1 - t) * (1 - t) * w.y1 + 2 * (1 - t) * t * w.cy + t * t * w.y2;
+                        const delay = ((i + wi) * 0.27).toFixed(2);
+                        bulbs += `
+                            <g class="${twinkleWarmClass}" style="animation-delay:${delay}s; transform-origin:${x.toFixed(1)}px ${y.toFixed(1)}px;">
+                                <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="#fef08a" opacity="0.32"/>
+                                <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.2" fill="#fef9c3"/>
+                            </g>`;
+                    }
+                });
+                html += `<g>${bulbs}</g>`;
+            }
+
+            // 4. Colorful Party Fairy Lights
+            if (state.garlands.colorLights) {
+                const colors = ['#f43f5e', '#38bdf8', '#4ade80', '#fbbf24', '#e879f9'];
+                const wires = [
+                    { x1: 222, y1: 268, cx: 300, cy: 298, x2: 378, y2: 262, n: 7 },
+                    { x1: 182, y1: 362, cx: 300, cy: 405, x2: 416, y2: 352, n: 10 },
+                    { x1: 148, y1: 462, cx: 300, cy: 515, x2: 452, y2: 452, n: 12 },
+                    { x1: 125, y1: 545, cx: 300, cy: 595, x2: 476, y2: 542, n: 14 }
+                ];
+                let bulbs = '';
+                wires.forEach((w, wi) => {
+                    bulbs += `<path d="M${w.x1},${w.y1} Q${w.cx},${w.cy} ${w.x2},${w.y2}" fill="none" stroke="rgba(148,163,184,0.4)" stroke-width="1.4"/>`;
+                    for (let i = 0; i <= w.n; i++) {
+                        const t = i / w.n;
+                        const x = (1 - t) * (1 - t) * w.x1 + 2 * (1 - t) * t * w.cx + t * t * w.x2;
+                        const y = (1 - t) * (1 - t) * w.y1 + 2 * (1 - t) * t * w.cy + t * t * w.y2;
+                        const col = colors[(i + wi * 2) % colors.length];
+                        const delay = ((i * 0.21) % 1.8).toFixed(2);
+                        bulbs += `
+                            <g class="${twinkleColorClass}" style="animation-delay:${delay}s; transform-origin:${x.toFixed(1)}px ${y.toFixed(1)}px;">
+                                <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="${col}" opacity="0.32"/>
+                                <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.3" fill="${col}"/>
+                            </g>`;
+                    }
+                });
+                html += `<g>${bulbs}</g>`;
+            }
+
+            layer.innerHTML = html;
+        }
+
+        // =========================================================================
+        // 5. ORNAMENTS RENDERER & SELECTION HANDLING
+        // =========================================================================
+        function renderOrnaments() {
+            const layer = document.getElementById('ornaments-layer');
+            const selOverlay = document.getElementById('selection-overlay');
+            const toolbar = document.getElementById('ornament-toolbar');
+
+            // Order items so gifts & ornaments layer naturally, photos & toppers prominently visible
+            const sorted = [...state.items].sort((a, b) => {
+                const order = { ornament: 1, lights: 2, photo: 3, gift: 4, topper: 5 };
+                return (order[a.category] || 1) - (order[b.category] || 1);
+            });
+
+            layer.innerHTML = sorted.map(item => {
+                let innerGraphic = '';
+                if (item.category === 'photo' && item.photoDataUrl) {
+                    innerGraphic = renderPhotoOrnamentSVG(item);
+                } else {
+                    const def = PALETTE_ITEMS.find(p => p.id === item.itemId);
+                    if (!def) return '';
+                    innerGraphic = def.svg;
+                }
+                const isSelected = state.selectedUid === item.uid && state.step !== 4;
+                return `
+                    <g class="ornament-node ${isSelected ? 'ornament-selected' : ''}"
+                       data-uid="${item.uid}"
+                       transform="translate(${item.x.toFixed(1)}, ${item.y.toFixed(1)}) rotate(${item.rot}) scale(${item.scale})">
+                        <circle cx="0" cy="0" r="28" fill="transparent"/>
+                        ${innerGraphic}
+                    </g>
+                `;
+            }).join('');
+
+            // Selection Ring & Floating Toolbar
+            const selectedItem = state.items.find(i => i.uid === state.selectedUid);
+            if (selectedItem && state.step === 2) {
+                const baseRadius = selectedItem.category === 'photo' ? 34 : 28;
+                const radius = baseRadius * selectedItem.scale;
+                selOverlay.innerHTML = `
+                    <circle cx="${selectedItem.x.toFixed(1)}" cy="${selectedItem.y.toFixed(1)}" r="${radius.toFixed(1)}"
+                            fill="none" stroke="#fde047" stroke-width="2" stroke-dasharray="5 4"/>
+                `;
+                toolbar.classList.remove('hidden');
+            } else {
+                selOverlay.innerHTML = '';
+                toolbar.classList.add('hidden');
+            }
+        }
+
+        function saveHistory() {
+            const snapshot = {
+                items: JSON.parse(JSON.stringify(state.items)),
+                garlands: { ...state.garlands }
+            };
+            state.history.push(snapshot);
+            if (state.history.length > 30) state.history.shift();
+        }
+
+        function undoOrnament() {
+            if (state.history.length === 0) {
+                showToast('더 이상 되돌릴 내역이 없어요.');
+                return;
+            }
+            const prev = state.history.pop();
+            state.items = prev.items;
+            state.garlands = prev.garlands;
+            state.selectedUid = null;
+            renderGarlands();
+            renderOrnaments();
+            renderPalette();
+            showToast('이전 상태로 되돌렸어요 ↩️');
+        }
+
+        function clearAllDecorations() {
+            if (state.items.length === 0 && !Object.values(state.garlands).some(Boolean)) {
+                showToast('이미 트리가 비어 있어요!');
+                return;
+            }
+            saveHistory();
+            state.items = [];
+            state.garlands = {
+                warmLights: false,
+                colorLights: false,
+                pearlGarland: false,
+                goldRibbon: false
+            };
+            state.selectedUid = null;
+            renderGarlands();
+            renderOrnaments();
+            renderPalette();
+            showToast('모든 장신구를 초기화했어요 ✨');
+        }
+
+        function randomDecorate() {
+            saveHistory();
+            state.items = [];
+
+            // 1. Random Topper
+            const toppers = PALETTE_ITEMS.filter(p => p.category === 'topper');
+            const chosenTopper = toppers[Math.floor(Math.random() * toppers.length)];
+            state.items.push({
+                uid: uidCounter++,
+                itemId: chosenTopper.id,
+                category: 'topper',
+                x: 300,
+                y: chosenTopper.defaultY || 160,
+                scale: chosenTopper.defaultScale || 1.15,
+                rot: 0
+            });
+
+            // 2. Random Garlands
+            state.garlands = {
+                warmLights: Math.random() > 0.25,
+                colorLights: Math.random() > 0.6,
+                pearlGarland: Math.random() > 0.45,
+                goldRibbon: Math.random() > 0.5
+            };
+            if (!state.garlands.warmLights && !state.garlands.colorLights) {
+                state.garlands.warmLights = true;
+            }
+
+            // 3. Random Ornaments placed neatly inside tree cone
+            const ornaments = PALETTE_ITEMS.filter(p => p.category === 'ornament');
+            const spots = [
+                { x: 282, y: 242 }, { x: 322, y: 262 },
+                { x: 245, y: 318 }, { x: 302, y: 325 }, { x: 352, y: 322 },
+                { x: 215, y: 398 }, { x: 272, y: 405 }, { x: 332, y: 396 }, { x: 382, y: 412 },
+                { x: 182, y: 488 }, { x: 242, y: 495 }, { x: 305, y: 486 }, { x: 365, y: 498 }, { x: 418, y: 492 },
+                { x: 210, y: 545 }, { x: 285, y: 548 }, { x: 355, y: 544 }
+            ];
+            spots.forEach(spot => {
+                if (Math.random() > 0.15) {
+                    const pick = ornaments[Math.floor(Math.random() * ornaments.length)];
+                    state.items.push({
+                        uid: uidCounter++,
+                        itemId: pick.id,
+                        category: 'ornament',
+                        x: spot.x + (Math.random() * 16 - 8),
+                        y: spot.y + (Math.random() * 14 - 7),
+                        scale: Number((0.9 + Math.random() * 0.25).toFixed(2)),
+                        rot: Math.round(Math.random() * 24 - 12)
+                    });
+                }
+            });
+
+            // 4. Random Gifts under the tree
+            const gifts = PALETTE_ITEMS.filter(p => p.category === 'gift');
+            const giftXs = [185, 245, 355, 415];
+            giftXs.forEach(gx => {
+                if (Math.random() > 0.2) {
+                    const gPick = gifts[Math.floor(Math.random() * gifts.length)];
+                    state.items.push({
+                        uid: uidCounter++,
+                        itemId: gPick.id,
+                        category: 'gift',
+                        x: gx + (Math.random() * 14 - 7),
+                        y: (gPick.defaultY || 610) + (Math.random() * 8 - 4),
+                        scale: gPick.defaultScale || 1.05,
+                        rot: 0
+                    });
+                }
+            });
+
+            state.selectedUid = null;
+            renderGarlands();
+            renderOrnaments();
+            renderPalette();
+            playChimeNote(783.99);
+            showToast('짜잔! 랜덤으로 예쁜 트리가 꾸며졌어요 🎲');
+        }
+
+        // =========================================================================
+        // 6. STEP & UI CONTROLS
+        // =========================================================================
+        function selectTreeType(type) {
+            state.treeType = type;
+            const greenCard = document.getElementById('card-tree-green');
+            const whiteCard = document.getElementById('card-tree-white');
+            const greenBadge = document.getElementById('badge-tree-green');
+            const whiteBadge = document.getElementById('badge-tree-white');
+
+            if (type === 'green') {
+                greenCard.classList.add('border-emerald-400', 'ring-2', 'ring-emerald-400/30');
+                greenCard.classList.remove('border-white/10');
+                whiteCard.classList.remove('border-sky-300', 'ring-2', 'ring-sky-300/30');
+                whiteCard.classList.add('border-white/10');
+                greenBadge.classList.remove('hidden');
+                whiteBadge.classList.add('hidden');
+                showToast('클래식 초록 트리를 선택했어요 🌲');
+            } else {
+                whiteCard.classList.add('border-sky-300', 'ring-2', 'ring-sky-300/30');
+                whiteCard.classList.remove('border-white/10');
+                greenCard.classList.remove('border-emerald-400', 'ring-2', 'ring-emerald-400/30');
+                greenCard.classList.add('border-white/10');
+                whiteBadge.classList.remove('hidden');
+                greenBadge.classList.add('hidden');
+                showToast('스노우 화이트 트리를 선택했어요 ❄️');
+            }
+
+            renderTree(true);
+            playChimeNote(659.25);
+        }
+
+        function goToStep(stepNum) {
+            state.step = stepNum;
+            if (stepNum !== 2) {
+                state.selectedUid = null;
+            }
+
+            // Update Panels & Nav Pills
+            for (let i = 1; i <= 4; i++) {
+                const panel = document.getElementById(`panel-step-${i}`);
+                const navBtn = document.getElementById(`nav-step-${i}`);
+                if (i === stepNum) {
+                    panel.classList.remove('hidden');
+                    navBtn.className = 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-400 text-slate-950 shadow transition-all';
+                } else {
+                    panel.classList.add('hidden');
+                    navBtn.className = 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white hover:bg-white/10 transition-all';
+                }
+            }
+
+            // Photocard Overlay visibility
+            const photoOverlay = document.getElementById('photocard-overlay');
+            const hint = document.getElementById('canvas-hint');
+            if (stepNum === 4) {
+                photoOverlay.style.display = 'block';
+                syncPhotocardTexts();
+                hint.textContent = '✨ 완성된 크리스마스 포토카드예요! 메시지를 수정하거나 PNG 이미지로 저장해 보세요.';
+            } else {
+                photoOverlay.style.display = 'none';
+                if (stepNum === 1) hint.textContent = '🌲 초록 트리와 화이트 트리 중 마음에 드는 베이스를 골라보세요!';
+                if (stepNum === 2) hint.textContent = '💡 장신구를 클릭해 추가하고, 트리 위에서 드래그로 자유롭게 옮겨보세요!';
+                if (stepNum === 3) hint.textContent = '✈️ 12개 세계 여행지 중 크리스마스를 보내고 싶은 나라를 선택해 보세요!';
+            }
+
+            renderOrnaments();
+        }
+
+        function switchCategory(cat) {
+            state.activeCategory = cat;
+            const cats = ['photo', 'topper', 'ornament', 'lights', 'gift'];
+            cats.forEach(c => {
+                const btn = document.getElementById(`cat-${c}`);
+                if (!btn) return;
+                if (c === cat) {
+                    btn.className = 'cat-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-400 text-slate-950 shadow transition';
+                } else {
+                    btn.className = 'cat-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white/10 text-slate-200 hover:bg-white/20 transition';
+                }
+            });
+
+            const photoBar = document.getElementById('photo-controls-bar');
+            if (photoBar) {
+                if (cat === 'photo') {
+                    photoBar.classList.remove('hidden');
+                    updateFrameStyleButtons();
+                } else {
+                    photoBar.classList.add('hidden');
+                }
+            }
+            renderPalette();
+        }
+
+        function selectPhotoFrameStyle(style) {
+            state.photoFrameStyle = style;
+            updateFrameStyleButtons();
+            // If a photo ornament is currently selected on the tree, update its frame live!
+            const sel = state.items.find(i => i.uid === state.selectedUid && i.category === 'photo');
+            if (sel) {
+                saveHistory();
+                sel.frameStyle = style;
+                renderOrnaments();
+                showToast('선택된 사진의 액자 모양을 변경했어요 ✨');
+            }
+        }
+
+        function updateFrameStyleButtons() {
+            const styles = ['polaroid', 'gold_ball', 'heart', 'arch'];
+            styles.forEach(s => {
+                const btn = document.getElementById(`frame-btn-${s}`);
+                if (!btn) return;
+                if (state.photoFrameStyle === s) {
+                    btn.className = 'px-2 py-1.5 rounded-xl text-[11px] font-bold bg-amber-400 text-slate-950 border-amber-300 shadow transition text-center';
+                } else {
+                    btn.className = 'px-2 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-900/70 text-slate-200 border-white/10 hover:bg-white/15 transition text-center';
+                }
+            });
+        }
+
+        function triggerPhotoUpload() {
+            const input = document.getElementById('photo-upload-input');
+            if (input) {
+                input.value = '';
+                input.click();
+            }
+        }
+
+        function handlePhotoFiles(fileList) {
+            if (!fileList || fileList.length === 0) return;
+            const files = Array.from(fileList).slice(0, 6);
+            files.forEach(file => {
+                if (!file.type.startsWith('image/')) return;
+                const reader = new FileReader();
+                reader.onload = function (ev) {
+                    const img = new Image();
+                    img.onload = function () {
+                        // Crop & compress to crisp square 220x220 JPEG for fast SVG rendering & shareability
+                        const canvas = document.createElement('canvas');
+                        const size = 220;
+                        canvas.width = size;
+                        canvas.height = size;
+                        const ctx = canvas.getContext('2d');
+                        const minSide = Math.min(img.width, img.height);
+                        const sx = (img.width - minSide) / 2;
+                        const sy = (img.height - minSide) / 2;
+                        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+                        const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.84);
+
+                        const photoEntry = { id: `photo_${photoIdCounter++}`, dataUrl: compressedDataUrl };
+                        state.uploadedPhotos.unshift(photoEntry);
+                        addPhotoOrnamentToTree(compressedDataUrl);
+                        renderPalette();
+                    };
+                    img.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function addPhotoOrnamentToTree(dataUrl, customPos = null) {
+            saveHistory();
+            let x = 300;
+            let y = 370;
+            if (customPos) {
+                x = customPos.x;
+                y = customPos.y;
+            } else {
+                y = 265 + Math.random() * 235;
+                const halfWidth = ((y - 170) / 400) * 135;
+                x = 300 + (Math.random() * 2 - 1) * halfWidth;
+            }
+
+            const newItem = {
+                uid: uidCounter++,
+                itemId: 'custom_photo',
+                category: 'photo',
+                x,
+                y,
+                scale: 1.05,
+                rot: Math.round(Math.random() * 12 - 6),
+                photoDataUrl: dataUrl,
+                frameStyle: state.photoFrameStyle
+            };
+            state.items.push(newItem);
+            state.selectedUid = newItem.uid;
+            if (state.step !== 2) goToStep(2);
+            renderOrnaments();
+            playChimeNote(880);
+            showToast('내 사진 오너먼트가 트리에 걸렸어요! 드래그로 위치를 옮겨보세요 📸');
+        }
+
+        function renderPalette() {
+            const container = document.getElementById('palette-container');
+
+            // Custom Photo Gallery Tab View
+            if (state.activeCategory === 'photo') {
+                let html = `
+                    <button
+                        type="button"
+                        onclick="triggerPhotoUpload()"
+                        class="group flex flex-col items-center justify-center p-2.5 rounded-2xl border-2 border-dashed border-amber-300/60 bg-amber-400/10 hover:bg-amber-400/20 transition-all min-h-[86px]">
+                        <span class="text-2xl group-hover:scale-110 transition-transform">➕</span>
+                        <span class="text-[11px] text-amber-200 font-bold mt-1 text-center leading-tight">사진첩 열기</span>
+                    </button>
+                `;
+                html += state.uploadedPhotos.map((p, idx) => `
+                    <button
+                        type="button"
+                        onclick="addPhotoOrnamentToTree(state.uploadedPhotos[${idx}].dataUrl)"
+                        class="group flex flex-col items-center justify-center p-2 rounded-2xl border border-white/15 bg-slate-900/70 hover:bg-white/15 hover:border-amber-300 transition-all">
+                        <img src="${p.dataUrl}" alt="내 사진" class="w-11 h-11 rounded-xl object-cover border border-white/30 group-hover:scale-105 transition-transform"/>
+                        <span class="text-[10px] text-slate-200 font-medium mt-1">트리에 추가</span>
+                    </button>
+                `).join('');
+                container.innerHTML = html;
+                return;
+            }
+
+            const filtered = PALETTE_ITEMS.filter(item => item.category === state.activeCategory);
+
+            container.innerHTML = filtered.map(item => {
+                const isActiveGarland = item.isGarland && state.garlands[item.garlandKey];
+                return `
+                    <button
+                        type="button"
+                        onpointerdown="handlePalettePointerDown(event, '${item.id}')"
+                        class="group flex flex-col items-center justify-center p-2.5 rounded-2xl border transition-all ${
+                            isActiveGarland
+                                ? 'bg-amber-400/25 border-amber-300 shadow-md'
+                                : 'bg-slate-900/65 border-white/10 hover:bg-white/15 hover:border-amber-300/50'
+                        }">
+                        <div class="w-11 h-11 flex items-center justify-center pointer-events-none">
+                            <svg viewBox="-38 -38 76 76" class="w-10 h-10 overflow-visible group-hover:scale-110 transition-transform">
+                                ${item.svg}
+                            </svg>
+                        </div>
+                        <span class="text-[11px] text-slate-200 font-medium mt-1 text-center leading-tight pointer-events-none">
+                            ${item.name}
+                        </span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function addOrTogglePaletteItem(itemId, customPos = null) {
+            const def = PALETTE_ITEMS.find(p => p.id === itemId);
+            if (!def) return;
+
+            saveHistory();
+
+            // Garland toggle
+            if (def.isGarland) {
+                state.garlands[def.garlandKey] = !state.garlands[def.garlandKey];
+                renderGarlands();
+                renderPalette();
+                playChimeNote(state.garlands[def.garlandKey] ? 880 : 523.25);
+                showToast(`${def.name} ${state.garlands[def.garlandKey] ? '켜짐 ✨' : '꺼짐'}`);
+                return;
+            }
+
+            let x = 300;
+            let y = 380;
+
+            if (customPos) {
+                x = customPos.x;
+                y = customPos.y;
+            } else if (def.category === 'topper') {
+                // Replace existing topper at top if clicked
+                state.items = state.items.filter(i => i.category !== 'topper');
+                x = 300;
+                y = def.defaultY || 160;
+            } else if (def.category === 'gift') {
+                x = 180 + Math.random() * 240;
+                y = (def.defaultY || 610) + (Math.random() * 10 - 5);
+            } else {
+                // Smart random coordinate inside tree cone
+                y = 240 + Math.random() * 300;
+                const halfWidth = ((y - 170) / 400) * 155;
+                x = 300 + (Math.random() * 2 - 1) * halfWidth;
+            }
+
+            const newItem = {
+                uid: uidCounter++,
+                itemId: def.id,
+                category: def.category,
+                x,
+                y,
+                scale: def.defaultScale || 1.0,
+                rot: 0
+            };
+            state.items.push(newItem);
+            state.selectedUid = newItem.uid;
+
+            if (state.step !== 2) goToStep(2);
+            renderOrnaments();
+            playChimeNote(698.46);
+        }
+
+        function toggleLightTwinkle() {
+            state.twinkleOn = !state.twinkleOn;
+            const btn = document.getElementById('twinkle-toggle-btn');
+            btn.textContent = state.twinkleOn ? '✨ 반짝임 ON' : '🌙 반짝임 OFF';
+            renderGarlands();
+        }
+
+        function scaleSelected(delta) {
+            const item = state.items.find(i => i.uid === state.selectedUid);
+            if (!item) return;
+            item.scale = Math.min(2.2, Math.max(0.5, Number((item.scale + delta).toFixed(2))));
+            renderOrnaments();
+        }
+
+        function rotateSelected(degDelta) {
+            const item = state.items.find(i => i.uid === state.selectedUid);
+            if (!item) return;
+            item.rot = (item.rot + degDelta) % 360;
+            renderOrnaments();
+        }
+
+        function deleteSelected() {
+            if (!state.selectedUid) return;
+            saveHistory();
+            state.items = state.items.filter(i => i.uid !== state.selectedUid);
+            state.selectedUid = null;
+            renderOrnaments();
+            showToast('장신구를 삭제했어요.');
+        }
+
+        // =========================================================================
+        // 7. POINTER DRAG & DROP (MOUSE + MOBILE TOUCH SUPPORT)
+        // =========================================================================
+        let dragSession = null;
+
+        function getSVGCoords(clientX, clientY) {
+            const svg = document.getElementById('scene-svg');
+            const rect = svg.getBoundingClientRect();
+            const scaleX = 600 / rect.width;
+            const scaleY = 750 / rect.height;
+            return {
+                x: Math.max(30, Math.min(570, (clientX - rect.left) * scaleX)),
+                y: Math.max(40, Math.min(710, (clientY - rect.top) * scaleY))
+            };
+        }
+
+        function isInsideStage(clientX, clientY) {
+            const rect = document.getElementById('scene-svg').getBoundingClientRect();
+            return clientX >= rect.left && clientX <= rect.right && clientY >= rect.top && clientY <= rect.bottom;
+        }
+
+        function handlePalettePointerDown(e, itemId) {
+            const def = PALETTE_ITEMS.find(p => p.id === itemId);
+            if (!def) return;
+
+            if (def.isGarland) {
+                addOrTogglePaletteItem(itemId);
+                return;
+            }
+
+            // Support click-to-add OR drag-from-palette onto tree
+            dragSession = {
+                mode: 'from-palette',
+                itemId,
+                startX: e.clientX,
+                startY: e.clientY,
+                spawnedUid: null
+            };
+        }
+
+        function initStageDragListeners() {
+            const svg = document.getElementById('scene-svg');
+
+            svg.addEventListener('pointerdown', (e) => {
+                if (state.step === 4) return;
+                const node = e.target.closest('.ornament-node');
+                if (node) {
+                    e.preventDefault();
+                    const uid = Number(node.getAttribute('data-uid'));
+                    const item = state.items.find(i => i.uid === uid);
+                    if (!item) return;
+
+                    if (state.step !== 2) goToStep(2);
+                    state.selectedUid = uid;
+                    renderOrnaments();
+
+                    const pt = getSVGCoords(e.clientX, e.clientY);
+                    saveHistory();
+                    dragSession = {
+                        mode: 'move-existing',
+                        uid,
+                        offsetX: item.x - pt.x,
+                        offsetY: item.y - pt.y
+                    };
+                } else {
+                    if (state.selectedUid !== null) {
+                        state.selectedUid = null;
+                        renderOrnaments();
+                    }
+                }
+            });
+
+            window.addEventListener('pointermove', (e) => {
+                if (!dragSession) return;
+
+                if (dragSession.mode === 'from-palette') {
+                    const dist = Math.hypot(e.clientX - dragSession.startX, e.clientY - dragSession.startY);
+                    if (dist > 14 && isInsideStage(e.clientX, e.clientY)) {
+                        const pt = getSVGCoords(e.clientX, e.clientY);
+                        addOrTogglePaletteItem(dragSession.itemId, pt);
+                        dragSession = {
+                            mode: 'move-existing',
+                            uid: state.selectedUid,
+                            offsetX: 0,
+                            offsetY: 0
+                        };
+                    }
+                } else if (dragSession.mode === 'move-existing') {
+                    e.preventDefault();
+                    const item = state.items.find(i => i.uid === dragSession.uid);
+                    if (!item) return;
+                    const pt = getSVGCoords(e.clientX, e.clientY);
+                    item.x = Math.max(30, Math.min(570, pt.x + dragSession.offsetX));
+                    item.y = Math.max(45, Math.min(705, pt.y + dragSession.offsetY));
+                    renderOrnaments();
+                }
+            }, { passive: false });
+
+            window.addEventListener('pointerup', (e) => {
+                if (!dragSession) return;
+                if (dragSession.mode === 'from-palette') {
+                    // Treated as a simple click/tap on the palette button
+                    if (isInsideStage(e.clientX, e.clientY)) {
+                        addOrTogglePaletteItem(dragSession.itemId, getSVGCoords(e.clientX, e.clientY));
+                    } else {
+                        addOrTogglePaletteItem(dragSession.itemId);
+                    }
+                }
+                dragSession = null;
+            });
+        }
+
+        // =========================================================================
+        // 8. 12 COUNTRIES SELECTION & ANIMATED PARTICLE ENGINE
+        // =========================================================================
+        function renderCountryGrid() {
+            const grid = document.getElementById('country-grid');
+            grid.innerHTML = COUNTRIES.map(c => {
+                const selected = c.id === state.countryId;
+                return `
+                    <button
+                        type="button"
+                        onclick="selectCountry('${c.id}')"
+                        class="text-left p-2.5 rounded-2xl border transition-all flex items-center gap-2.5 ${
+                            selected
+                                ? 'bg-amber-400/25 border-amber-300 shadow-lg'
+                                : 'bg-slate-900/60 border-white/10 hover:bg-white/10'
+                        }">
+                        <span class="text-2xl shrink-0">${c.flag}</span>
+                        <div class="min-w-0">
+                            <div class="text-xs sm:text-sm font-bold text-white truncate">${c.name}</div>
+                            <div class="text-[11px] text-amber-200/80 truncate">${c.season}</div>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectCountry(countryId) {
+            const country = COUNTRIES.find(c => c.id === countryId);
+            if (!country) return;
+
+            state.countryId = countryId;
+            document.getElementById('bg-layer').innerHTML = country.renderSVG();
+            renderStaticExportParticles(country.fxType);
+
+            // Update Info Banner
+            document.getElementById('country-flag-icon').textContent = country.flag;
+            document.getElementById('country-title-text').textContent = country.name;
+            document.getElementById('country-desc-text').textContent = country.desc;
+
+            // Update default wish message if user hasn't typed a custom one or clicks preset
+            state.wishMessage = country.wishPreset;
+            const wishInput = document.getElementById('wish-input');
+            if (wishInput) wishInput.value = state.wishMessage;
+            syncPhotocardTexts();
+
+            renderCountryGrid();
+            initParticlesForCountry(country.fxType);
+            playChimeNote(783.99);
+        }
+
+        // Static subtle particles inside SVG so exported PNG images look magical too
+        function renderStaticExportParticles(fxType) {
+            const layer = document.getElementById('static-particles-layer');
+            let svgDots = '';
+            const isSnow = fxType.startsWith('snow');
+            for (let i = 0; i < 28; i++) {
+                const x = (i * 73 + 29) % 580 + 10;
+                const y = (i * 97 + 19) % 520 + 20;
+                const r = (i % 3) + 1.5;
+                const col = isSnow ? '#ffffff' : '#fef08a';
+                const op = isSnow ? 0.55 : 0.65;
+                svgDots += `<circle cx="${x}" cy="${y}" r="${r}" fill="${col}" opacity="${op}"/>`;
+            }
+            layer.innerHTML = svgDots;
+        }
+
+        // Canvas Dynamic Particle System
+        let fxParticles = [];
+        let currentFxType = 'snow_soft';
+
+        function resizeFxCanvas() {
+            const canvas = document.getElementById('fx-canvas');
+            const wrapper = document.getElementById('stage-wrapper');
+            if (!canvas || !wrapper) return;
+            canvas.width = wrapper.clientWidth;
+            canvas.height = wrapper.clientHeight;
+        }
+
+        function initParticlesForCountry(fxType) {
+            currentFxType = fxType;
+            resizeFxCanvas();
+            const canvas = document.getElementById('fx-canvas');
+            const w = canvas.width || 500;
+            const h = canvas.height || 625;
+            fxParticles = [];
+
+            if (fxType.startsWith('snow')) {
+                const count = fxType === 'snow_heavy' ? 75 : 45;
+                for (let i = 0; i < count; i++) {
+                    fxParticles.push({
+                        x: Math.random() * w,
+                        y: Math.random() * h,
+                        r: Math.random() * 2.8 + 1.2,
+                        vy: Math.random() * 1.1 + 0.5,
+                        vx: Math.random() * 0.6 - 0.3,
+                        phase: Math.random() * Math.PI * 2,
+                        sparkle: fxType === 'snow_sparkle' && Math.random() > 0.65
+                    });
+                }
+            } else if (fxType === 'lanterns') {
+                for (let i = 0; i < 18; i++) {
+                    fxParticles.push({
+                        x: Math.random() * w,
+                        y: Math.random() * h,
+                        w: Math.random() * 6 + 6,
+                        vy: -(Math.random() * 0.45 + 0.2),
+                        phase: Math.random() * Math.PI * 2
+                    });
+                }
+            } else if (fxType === 'fireworks') {
+                for (let i = 0; i < 45; i++) {
+                    fxParticles.push(createFireworkSpark(w, h));
+                }
+            } else {
+                // tropical_stars / desert_stars
+                for (let i = 0; i < 42; i++) {
+                    fxParticles.push({
+                        x: Math.random() * w,
+                        y: Math.random() * (h * 0.68),
+                        r: Math.random() * 2.2 + 0.8,
+                        phase: Math.random() * Math.PI * 2,
+                        speed: Math.random() * 0.04 + 0.015
+                    });
+                }
+            }
+        }
+
+        function createFireworkSpark(w, h) {
+            const colors = ['#fde047', '#f472b6', '#38bdf8', '#fb923c', '#a78bfa'];
+            const cx = Math.random() * (w * 0.8) + w * 0.1;
+            const cy = Math.random() * (h * 0.38) + h * 0.08;
+            const angle = Math.random() * Math.PI * 2;
+            const speed = Math.random() * 1.6 + 0.4;
+            return {
+                x: cx,
+                y: cy,
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed,
+                life: Math.random() * 60 + 40,
+                maxLife: 100,
+                color: colors[Math.floor(Math.random() * colors.length)]
+            };
+        }
+
+        function animateFxLoop() {
+            const canvas = document.getElementById('fx-canvas');
+            if (canvas) {
+                const ctx = canvas.getContext('2d');
+                const w = canvas.width;
+                const h = canvas.height;
+                ctx.clearRect(0, 0, w, h);
+
+                if (currentFxType.startsWith('snow')) {
+                    fxParticles.forEach(p => {
+                        p.phase += 0.02;
+                        p.y += p.vy;
+                        p.x += Math.sin(p.phase) * 0.45 + p.vx;
+                        if (p.y > h) { p.y = -6; p.x = Math.random() * w; }
+                        if (p.x > w) p.x = 0;
+                        if (p.x < 0) p.x = w;
+
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                        ctx.fillStyle = p.sparkle ? 'rgba(254, 240, 138, 0.9)' : 'rgba(255, 255, 255, 0.82)';
+                        ctx.fill();
+                    });
+                } else if (currentFxType === 'lanterns') {
+                    fxParticles.forEach(p => {
+                        p.phase += 0.02;
+                        p.y += p.vy;
+                        p.x += Math.sin(p.phase) * 0.3;
+                        if (p.y < -20) { p.y = h * 0.78; p.x = Math.random() * w; }
+
+                        ctx.save();
+                        ctx.shadowColor = '#fbbf24';
+                        ctx.shadowBlur = 10;
+                        ctx.fillStyle = 'rgba(251, 191, 36, 0.88)';
+                        ctx.fillRect(p.x - p.w / 2, p.y - p.w * 0.65, p.w, p.w * 1.3);
+                        ctx.restore();
+                    });
+                } else if (currentFxType === 'fireworks') {
+                    fxParticles.forEach((p, idx) => {
+                        p.x += p.vx;
+                        p.y += p.vy;
+                        p.vy += 0.015;
+                        p.life -= 1;
+                        if (p.life <= 0) {
+                            fxParticles[idx] = createFireworkSpark(w, h);
+                            return;
+                        }
+                        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, 2.2, 0, Math.PI * 2);
+                        ctx.fillStyle = p.color;
+                        ctx.fill();
+                        ctx.globalAlpha = 1;
+                    });
+                } else {
+                    // Twinkling summer / desert stars
+                    fxParticles.forEach(p => {
+                        p.phase += p.speed;
+                        const alpha = 0.3 + (Math.sin(p.phase) + 1) * 0.35;
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                        ctx.fillStyle = `rgba(254, 249, 195, ${alpha.toFixed(2)})`;
+                        ctx.fill();
+                    });
+                }
+            }
+            requestAnimationFrame(animateFxLoop);
+        }
+
+        // =========================================================================
+        // 9. PHOTOCARD MESSAGE & HIGH-RES PNG EXPORT
+        // =========================================================================
+        function syncPhotocardTexts() {
+            const country = COUNTRIES.find(c => c.id === state.countryId) || COUNTRIES[7];
+            document.getElementById('card-country-badge').textContent = `${country.flag} Christmas in ${country.name}`;
+            document.getElementById('card-wish-text').textContent = state.wishMessage || '따뜻하고 행복한 크리스마스 보내세요!';
+        }
+
+        function updateCardMessage(val) {
+            state.wishMessage = val;
+            syncPhotocardTexts();
+        }
+
+        function applyPresetWish(type) {
+            const country = COUNTRIES.find(c => c.id === state.countryId) || COUNTRIES[7];
+            if (type === 'country') {
+                state.wishMessage = country.wishPreset;
+            } else if (type === 'warm') {
+                state.wishMessage = '따뜻하고 행복한 크리스마스 연말 보내세요! 🕯️';
+            } else {
+                state.wishMessage = '다가오는 새해에도 반짝이는 일만 가득하길! 🌟';
+            }
+            document.getElementById('wish-input').value = state.wishMessage;
+            syncPhotocardTexts();
+            showToast('포토카드 문구가 적용되었어요 💌');
+        }
+
+        function downloadPhotocardPNG() {
+            try {
+                const svgEl = document.getElementById('scene-svg');
+                const photoOverlay = document.getElementById('photocard-overlay');
+                const selOverlay = document.getElementById('selection-overlay');
+
+                const prevPhotoDisplay = photoOverlay.style.display;
+                photoOverlay.style.display = 'block';
+                selOverlay.innerHTML = '';
+                syncPhotocardTexts();
+
+                const clone = svgEl.cloneNode(true);
+                clone.setAttribute('width', '1200');
+                clone.setAttribute('height', '1500');
+
+                const svgData = new XMLSerializer().serializeToString(clone);
+                const svgBlob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
+                const url = URL.createObjectURL(svgBlob);
+
+                const img = new Image();
+                img.onload = function () {
+                    const exportCanvas = document.createElement('canvas');
+                    exportCanvas.width = 1200;
+                    exportCanvas.height = 1500;
+                    const ctx = exportCanvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, 1200, 1500);
+                    URL.revokeObjectURL(url);
+
+                    const pngUrl = exportCanvas.toDataURL('image/png');
+                    const a = document.createElement('a');
+                    a.href = pngUrl;
+                    a.download = `my-christmas-tree-${state.countryId}.png`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+
+                    photoOverlay.style.display = prevPhotoDisplay;
+                    showToast('포토카드 PNG 이미지가 저장되었어요! 📸');
+                };
+                img.onerror = function () {
+                    URL.revokeObjectURL(url);
+                    photoOverlay.style.display = prevPhotoDisplay;
+                    showToast('이미지 변환 중 문제가 발생했어요. 다시 시도해 주세요.');
+                };
+                img.src = url;
+            } catch (err) {
+                showToast('이미지 저장에 실패했어요.');
+            }
+        }
+
+        // =========================================================================
+        // 10. WEB AUDIO API CHRISTMAS MUSIC BOX (오르골 캐럴)
+        // =========================================================================
+        let audioCtx = null;
+        let musicTimer = null;
+        let melodyIndex = 0;
+
+        // "We Wish You a Merry Christmas" gentle Music Box notes [freq, beats]
+        const CAROL_MELODY = [
+            [392.00, 1], [523.25, 1], [523.25, 0.5], [587.33, 0.5], [523.25, 0.5], [493.88, 0.5],
+            [440.00, 1], [440.00, 1], [440.00, 1],
+            [587.33, 1], [587.33, 0.5], [659.25, 0.5], [587.33, 0.5], [523.25, 0.5],
+            [493.88, 1], [392.00, 1], [392.00, 1],
+            [659.25, 1], [659.25, 0.5], [698.46, 0.5], [659.25, 0.5], [587.33, 0.5],
+            [523.25, 1], [440.00, 1], [392.00, 0.5], [392.00, 0.5],
+            [440.00, 1], [587.33, 1], [493.88, 1], [523.25, 2.2]
+        ];
+
+        function ensureAudioCtx() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) audioCtx = new AudioContextClass();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playChimeNote(freq, duration = 0.45, volume = 0.08) {
+            try {
+                if (!audioCtx) return;
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const overtone = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, now);
+
+                overtone.type = 'triangle';
+                overtone.frequency.setValueAtTime(freq * 2, now);
+
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.exponentialRampToValueAtTime(volume, now + 0.015);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+                osc.connect(gain);
+                overtone.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc.start(now);
+                overtone.start(now);
+                osc.stop(now + duration);
+                overtone.stop(now + duration);
+            } catch (_) {}
+        }
+
+        function scheduleNextCarolNote() {
+            if (!state.musicPlaying) return;
+            const [freq, beats] = CAROL_MELODY[melodyIndex];
+            playChimeNote(freq, beats * 0.55, 0.11);
+            melodyIndex = (melodyIndex + 1) % CAROL_MELODY.length;
+            musicTimer = setTimeout(scheduleNextCarolNote, beats * 380);
+        }
+
+        function toggleMusic() {
+            ensureAudioCtx();
+            state.musicPlaying = !state.musicPlaying;
+            const icon = document.getElementById('bgm-icon');
+            const label = document.getElementById('bgm-label');
+
+            if (state.musicPlaying) {
+                icon.textContent = '🎵';
+                label.textContent = '오르골 캐럴 켜짐';
+                melodyIndex = 0;
+                scheduleNextCarolNote();
+                showToast('따뜻한 크리스마스 오르골 캐럴이 재생됩니다 🎵');
+            } else {
+                icon.textContent = '🔇';
+                label.textContent = '오르골 캐럴 켜기';
+                if (musicTimer) clearTimeout(musicTimer);
+            }
+        }
+
+        // =========================================================================
+        // 11. TOAST NOTIFICATION & INITIALIZATION
+        // =========================================================================
+        // 11. SHARE WITH FRIENDS (SHARE CODE, STANDALONE HTML & SOURCE COPY)
+        // =========================================================================
+        function copyTextToClipboard(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.left = '-9999px';
+            ta.style.top = '0';
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            let ok = false;
+            try {
+                ok = document.execCommand('copy');
+            } catch (_) {
+                ok = false;
+            }
+            document.body.removeChild(ta);
+            return ok;
+        }
+
+        function serializeTreePayload(includeFullPhotos = true) {
+            const compactItems = state.items.map(it => {
+                const entry = {
+                    i: it.itemId,
+                    c: it.category,
+                    x: Math.round(it.x),
+                    y: Math.round(it.y),
+                    s: it.scale,
+                    r: it.rot
+                };
+                if (it.category === 'photo' && it.photoDataUrl && includeFullPhotos) {
+                    entry.p = it.photoDataUrl;
+                    entry.f = it.frameStyle || 'polaroid';
+                }
+                return entry;
+            }).filter(it => !(it.c === 'photo' && !it.p));
+
+            return {
+                v: 2,
+                t: state.treeType,
+                g: state.garlands,
+                c: state.countryId,
+                w: state.wishMessage,
+                m: compactItems
+            };
+        }
+
+        function encodeShareCode(payloadObj) {
+            const jsonStr = JSON.stringify(payloadObj);
+            const utf8Bytes = encodeURIComponent(jsonStr).replace(/%([0-9A-F]{2})/g, (_, p1) =>
+                String.fromCharCode('0x' + p1)
+            );
+            return 'XMAS26-' + btoa(utf8Bytes);
+        }
+
+        function decodeShareCode(codeStr) {
+            const cleaned = codeStr.trim().replace(/^XMAS26-/, '');
+            const bin = atob(cleaned);
+            const pct = Array.prototype.map.call(bin, c =>
+                '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)
+            ).join('');
+            return JSON.parse(decodeURIComponent(pct));
+        }
+
+        function applyLoadedPayload(data) {
+            if (!data || !data.t) return false;
+            selectTreeType(data.t === 'white' ? 'white' : 'green');
+            state.garlands = {
+                warmLights: !!(data.g && data.g.warmLights),
+                colorLights: !!(data.g && data.g.colorLights),
+                pearlGarland: !!(data.g && data.g.pearlGarland),
+                goldRibbon: !!(data.g && data.g.goldRibbon)
+            };
+            if (data.c) selectCountry(data.c);
+            if (typeof data.w === 'string') {
+                state.wishMessage = data.w;
+                const wishInput = document.getElementById('wish-input');
+                if (wishInput) wishInput.value = state.wishMessage;
+            }
+            state.items = (data.m || []).map(it => ({
+                uid: uidCounter++,
+                itemId: it.i,
+                category: it.c,
+                x: Number(it.x) || 300,
+                y: Number(it.y) || 360,
+                scale: Number(it.s) || 1,
+                rot: Number(it.r) || 0,
+                photoDataUrl: it.p || null,
+                frameStyle: it.f || 'polaroid'
+            }));
+            state.selectedUid = null;
+            renderGarlands();
+            renderOrnaments();
+            syncPhotocardTexts();
+            goToStep(4);
+            return true;
+        }
+
+        function openShareModal() {
+            const modal = document.getElementById('share-modal');
+            const outInput = document.getElementById('my-share-code-output');
+            // Keep text share code compact; if photos make it very long, still works or falls back cleanly
+            let payload = serializeTreePayload(true);
+            let code = encodeShareCode(payload);
+            if (code.length > 32000) {
+                // For messenger text limit safety, omit raw image bytes in text code (recommend HTML file button for photos)
+                payload = serializeTreePayload(false);
+                code = encodeShareCode(payload);
+            }
+            outInput.value = code;
+            modal.classList.remove('hidden');
+        }
+
+        function closeShareModal() {
+            document.getElementById('share-modal').classList.add('hidden');
+        }
+
+        function copyMyTreeShareCode() {
+            const val = document.getElementById('my-share-code-output').value;
+            if (copyTextToClipboard(val)) {
+                showToast('내 트리 공유 코드가 복사되었어요! 친구에게 보내보세요 🎁');
+            } else {
+                showToast('코드 칸을 길게 눌러 복사해 주세요.');
+            }
+        }
+
+        function applyFriendTreeCode() {
+            const raw = document.getElementById('friend-share-code-input').value;
+            if (!raw || !raw.trim()) {
+                showToast('친구에게 받은 트리 코드를 먼저 붙여넣어 주세요.');
+                return;
+            }
+            try {
+                const decoded = decodeShareCode(raw);
+                if (applyLoadedPayload(decoded)) {
+                    closeShareModal();
+                    showToast('친구의 크리스마스 트리를 성공적으로 불러왔어요! 🎄');
+                } else {
+                    showToast('올바른 트리 코드가 아니에요.');
+                }
+            } catch (e) {
+                showToast('트리 코드를 읽을 수 없어요. 전체 코드가 복사되었는지 확인해 주세요.');
+            }
+        }
+
+        function buildCleanStandaloneHTMLString(includeCurrentTree = false) {
+            const embeddedScript = document.getElementById('embedded-shared-tree');
+            const prevEmbedded = embeddedScript.textContent;
+            const modal = document.getElementById('share-modal');
+            const wasModalOpen = !modal.classList.contains('hidden');
+
+            if (includeCurrentTree) {
+                embeddedScript.textContent = JSON.stringify(serializeTreePayload(true));
+            } else {
+                embeddedScript.textContent = '';
+            }
+            modal.classList.add('hidden');
+
+            const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+
+            embeddedScript.textContent = prevEmbedded;
+            if (wasModalOpen) modal.classList.remove('hidden');
+            return fullHtml;
+        }
+
+        function downloadStandaloneGameHTML(includeCurrentTree = false) {
+            try {
+                const htmlContent = buildCleanStandaloneHTMLString(includeCurrentTree);
+                const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = includeCurrentTree
+                    ? `christmas-tree-from-friend-${state.countryId}.html`
+                    : 'my-christmas-tree-game.html';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+
+                showToast(
+                    includeCurrentTree
+                        ? '내 트리와 사진이 담긴 게임 파일이 저장되었어요! 친구에게 보내보세요 💌'
+                        : '새 게임 파일(.html)이 저장되었어요! 카톡이나 메신저로 친구에게 보내보세요 📲'
+                );
+            } catch (e) {
+                showToast('파일 생성 중 오류가 발생했어요.');
+            }
+        }
+
+        function copyFullGameSourceCode() {
+            const htmlContent = buildCleanStandaloneHTMLString(false);
+            if (copyTextToClipboard(htmlContent)) {
+                showToast('게임 전체 HTML 소스코드가 클립보드에 복사되었어요! 💻');
+            } else {
+                showToast('복사에 실패했어요. 파일 다운로드를 이용해 주세요.');
+            }
+        }
+
+        function startFreshTree() {
+            saveHistory();
+            state.items = [{
+                uid: uidCounter++,
+                itemId: 'topper_star',
+                category: 'topper',
+                x: 300,
+                y: 160,
+                scale: 1.15,
+                rot: 0
+            }];
+            state.garlands = { warmLights: true, colorLights: false, pearlGarland: false, goldRibbon: false };
+            selectTreeType('green');
+            renderGarlands();
+            renderOrnaments();
+            goToStep(1);
+            showToast('새로운 나만의 트리 만들기를 시작합니다 🌱');
+        }
+
+        // =========================================================================
+        // 12. TOAST NOTIFICATION & INITIALIZATION
+        // =========================================================================
+        let toastTimeout = null;
+        function showToast(msg) {
+            const el = document.getElementById('toast-msg');
+            el.textContent = msg;
+            el.classList.remove('opacity-0', 'translate-y-3');
+            el.classList.add('opacity-100', 'translate-y-0');
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                el.classList.remove('opacity-100', 'translate-y-0');
+                el.classList.add('opacity-0', 'translate-y-3');
+            }, 2500);
+        }
+
+        window.addEventListener('resize', resizeFxCanvas);
+
+        window.onload = function () {
+            // Initialize Step 1 Tree & Default Country (Korea)
+            selectTreeType('green');
+            switchCategory('topper');
+            selectCountry('korea');
+
+            // Give the tree a starter warm fairy light & golden star so it looks festive right away
+            state.garlands.warmLights = true;
+            state.items = [{
+                uid: uidCounter++,
+                itemId: 'topper_star',
+                category: 'topper',
+                x: 300,
+                y: 160,
+                scale: 1.15,
+                rot: 0
+            }];
+            renderGarlands();
+            renderOrnaments();
+            renderPalette();
+            goToStep(1);
+
+            // Check if this HTML file was sent by a friend with an embedded tree
+            const embeddedEl = document.getElementById('embedded-shared-tree');
+            if (embeddedEl && embeddedEl.textContent && embeddedEl.textContent.trim().length > 2) {
+                try {
+                    const sharedPayload = JSON.parse(embeddedEl.textContent);
+                    if (applyLoadedPayload(sharedPayload)) {
+                        showToast('친구가 보낸 크리스마스 트리가 도착했어요! 💌 [새 트리 만들기]로 나만의 트리도 꾸며보세요!');
+                    }
+                } catch (_) {}
+            }
+
+            initStageDragListeners();
+            animateFxLoop();
+        };
+    </script>
+</body>
+</html>
