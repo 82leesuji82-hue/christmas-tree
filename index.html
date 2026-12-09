@@ -3604,6 +3604,10 @@
             el.classList.add('show');
             if (toastTimeout) clearTimeout(toastTimeout);
             toastTimeout = setTimeout(() => {
+                el.classList.remove('show');
+            }, 2400);
+        }
+
         window.addEventListener('resize', () => {
             resizeFxCanvas();
             updatePaletteTouchAction();
