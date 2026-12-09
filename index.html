@@ -97,6 +97,10 @@
             font-family: var(--font-serif);
         }
 
+        .mob-inline, .mob-flex {
+            display: none !important;
+        }
+
         ::-webkit-scrollbar { width: 7px; height: 7px; }
         ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.04); border-radius: 99px; }
         ::-webkit-scrollbar-thumb { background: rgba(251, 191, 36, 0.36); border-radius: 99px; }
@@ -322,6 +326,37 @@
             box-shadow: 0 14px 28px rgba(0, 0, 0, 0.7);
             z-index: 20;
             white-space: nowrap;
+        }
+
+        .floating-toolbar.toolbar-top {
+            bottom: auto;
+            top: 10px;
+        }
+
+        .drag-ghost {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 52px;
+            height: 52px;
+            margin-left: -26px;
+            margin-top: -26px;
+            pointer-events: none;
+            z-index: 160;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.65)) drop-shadow(0 0 10px rgba(253, 224, 71, 0.85));
+        }
+
+        @keyframes ornamentPopIn {
+            0% { opacity: 0.35; transform: scale(0.35); }
+            70% { opacity: 1; transform: scale(1.18); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        .ornament-pop-inner {
+            animation: ornamentPopIn 0.32s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .tool-icon-btn {
@@ -889,6 +924,330 @@
         }
 
         #toast-msg.show { opacity: 1; transform: translate(-50%, 0); }
+
+        /* =====================================================================
+           모바일 원스크린(One-Screen) 게임 최적화 (PC 941px 이상은 기존 레이아웃 유지)
+           ===================================================================== */
+        @media (max-width: 940px) {
+            .pc-only { display: none !important; }
+            .mob-inline { display: inline !important; }
+            .mob-flex { display: inline-flex !important; }
+
+            /* 상단 헤더 초슬림화 */
+            .top-header {
+                padding: 8px 12px 4px;
+                gap: 6px;
+            }
+            .brand-wrap { gap: 8px; }
+            .brand-icon {
+                width: 32px;
+                height: 32px;
+                border-radius: 10px;
+                font-size: 16px;
+            }
+            .brand-text h1 { font-size: 15px; }
+            .brand-text p { display: none; }
+
+            .header-utils { gap: 4px; }
+            .util-btn {
+                padding: 6px 9px;
+                border-radius: 9px;
+                font-size: 11px;
+                gap: 3px;
+            }
+
+            .step-nav-bar {
+                order: 3;
+                width: 100%;
+                padding: 3px;
+                border-radius: 11px;
+                gap: 3px;
+            }
+            .step-tab-btn {
+                flex: 1;
+                text-align: center;
+                padding: 6px 4px;
+                font-size: 11.5px;
+                border-radius: 8px;
+            }
+
+            /* 트리 스테이지 배지 & 툴바 터치 최적화 */
+            .stage-country-badge {
+                top: 8px;
+                left: 8px;
+                padding: 4px 9px;
+                font-size: 11px;
+            }
+            .stage-hint-text { display: none; }
+
+            .floating-toolbar {
+                padding: 6px 8px;
+                gap: 5px;
+                border-radius: 12px;
+            }
+            .tool-icon-btn {
+                width: 32px;
+                height: 32px;
+                font-size: 13px;
+                border-radius: 8px;
+            }
+
+            /* 하단 컨트롤 도크 컴팩트화 (중복 제목 숨김으로 공간 확보) */
+            .step-panel {
+                padding: 10px 11px;
+                border-radius: 18px;
+            }
+            .panel-top-row,
+            .panel-subtext {
+                display: none;
+            }
+
+            /* STEP 1: 초록/화이트 트리 모바일에서도 2열 나란히 한눈에 보기 */
+            .tree-select-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 8px;
+            }
+            .tree-card {
+                padding: 10px;
+                border-radius: 14px;
+            }
+            .tree-thumb-stage {
+                height: 84px;
+                margin-bottom: 6px;
+                border-radius: 10px;
+            }
+            .tree-thumb-svg {
+                width: 68px !important;
+                height: 80px !important;
+            }
+            .tree-title-row { margin-bottom: 3px; }
+            .tree-title-row h3 { font-size: 13px; }
+            .tree-status-pill { font-size: 10px; padding: 2px 6px; }
+            .tree-desc-text {
+                font-size: 11px;
+                line-height: 1.35;
+                display: -webkit-box;
+                -webkit-line-clamp: 2;
+                -webkit-box-orient: vertical;
+                overflow: hidden;
+            }
+
+            /* STEP 2: 5개 탭 + 14종 오너먼트 전체가 한눈에 들어오는 팔레트 */
+            .mini-action-bar {
+                display: grid;
+                grid-template-columns: repeat(4, 1fr);
+                gap: 5px;
+                margin-bottom: 6px;
+            }
+            .mini-chip-btn {
+                padding: 6px 4px;
+                font-size: 11px;
+                border-radius: 8px;
+                justify-content: center;
+                white-space: nowrap;
+            }
+
+            .cat-tabs-row {
+                display: grid;
+                grid-template-columns: repeat(5, 1fr);
+                gap: 4px;
+                padding-bottom: 0;
+                margin-bottom: 6px;
+                overflow: visible;
+            }
+            .cat-tab {
+                padding: 6px 2px;
+                font-size: 11px;
+                border-radius: 9px;
+                text-align: center;
+            }
+
+            .photo-upload-box {
+                padding: 8px 9px;
+                margin-bottom: 6px;
+                border-radius: 12px;
+            }
+            .photo-box-header { margin-bottom: 6px; gap: 6px; }
+            .photo-box-header h4 { font-size: 11.5px; margin: 0; }
+            .photo-box-header p { display: none; }
+            .frame-selector-grid {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 4px;
+            }
+            .frame-opt-btn {
+                padding: 5px 2px;
+                font-size: 10.5px;
+                border-radius: 7px;
+                white-space: nowrap;
+            }
+
+            .palette-grid {
+                grid-template-columns: repeat(5, 1fr);
+                gap: 5px;
+                max-height: 162px;
+                padding: 1px;
+            }
+            #photo-controls-bar:not(.is-hidden) + .palette-grid {
+                max-height: 66px;
+            }
+            .palette-item-btn {
+                min-height: 49px;
+                padding: 4px 2px;
+                border-radius: 10px;
+            }
+            .palette-item-btn:active {
+                transform: scale(0.93);
+                background: rgba(251, 191, 36, 0.25);
+                border-color: var(--gold-main);
+            }
+            .palette-svg-box { width: 28px; height: 28px; }
+            .palette-svg-icon { width: 26px !important; height: 26px !important; }
+            .uploaded-photo-thumb { width: 28px; height: 28px; border-radius: 7px; }
+            .palette-item-label {
+                margin-top: 2px;
+                font-size: 10px;
+                line-height: 1.1;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                max-width: 100%;
+            }
+            .step2-tip-bar { display: none; }
+
+            /* STEP 3: 12개국 여행지 3x4 그리드로 한눈에 선택 */
+            .country-cards-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 5px;
+                max-height: 184px;
+                padding-right: 0;
+            }
+            .country-item-btn {
+                padding: 6px 7px;
+                border-radius: 10px;
+                gap: 5px;
+            }
+            .country-flag-emoji { font-size: 17px; }
+            .country-title { font-size: 11px; }
+            .country-season { font-size: 9.5px; margin-top: 1px; }
+            .country-info-banner {
+                margin-top: 6px;
+                padding: 7px 10px;
+                border-radius: 11px;
+                gap: 8px;
+            }
+            .country-info-flag { font-size: 20px; }
+            .country-info-banner h4 { font-size: 12px; margin-bottom: 1px; }
+            .country-info-banner p {
+                font-size: 10.8px;
+                line-height: 1.3;
+                display: -webkit-box;
+                -webkit-line-clamp: 2;
+                -webkit-box-orient: vertical;
+                overflow: hidden;
+            }
+
+            /* STEP 4: 완성 포토카드 액션 컴팩트 배치 */
+            .field-label { font-size: 11.5px; margin-bottom: 4px; }
+            .text-input { padding: 9px 11px; font-size: 13px; border-radius: 10px; }
+            .preset-row {
+                margin: 6px 0 9px;
+                gap: 5px;
+                flex-wrap: nowrap;
+                overflow-x: auto;
+            }
+            .preset-btn { padding: 5px 9px; font-size: 11px; white-space: nowrap; flex-shrink: 0; }
+            .primary-actions-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 7px;
+                margin-bottom: 7px;
+            }
+            .tip-note-box { display: none; }
+
+            /* 하단 이전/다음 네비게이션 */
+            .step-footer {
+                margin-top: 7px;
+                padding-top: 7px;
+                gap: 7px;
+            }
+            .gold-btn, .crimson-btn {
+                padding: 9px 13px;
+                font-size: 12.5px;
+                border-radius: 11px;
+            }
+            .secondary-btn {
+                padding: 9px 12px;
+                font-size: 12px;
+                border-radius: 11px;
+            }
+
+            /* 토스트 알림이 하단 버튼을 가리지 않도록 상단 배치 */
+            #toast-msg {
+                bottom: auto;
+                top: 84px;
+                transform: translate(-50%, -10px);
+                padding: 8px 14px;
+                font-size: 11.5px;
+            }
+            #toast-msg.show {
+                transform: translate(-50%, 0);
+            }
+        }
+
+        /* 세로형 모바일 기기에서 페이지 스크롤 없이 상단 트리 + 하단 도크 100% 한 화면 고정 */
+        @media (max-width: 940px) and (min-height: 550px) {
+            html, body {
+                height: 100vh;
+                height: 100dvh;
+                overflow: hidden;
+                display: flex;
+                flex-direction: column;
+            }
+            .top-header { flex-shrink: 0; }
+            .main-layout {
+                flex: 1;
+                min-height: 0;
+                width: 100%;
+                display: flex;
+                flex-direction: column;
+                padding: 2px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+                gap: 6px;
+            }
+            .stage-side {
+                flex: 1;
+                min-height: 185px;
+                width: 100%;
+                position: static;
+                justify-content: center;
+            }
+            #stage-wrapper {
+                height: 100%;
+                width: auto;
+                max-width: 100%;
+                aspect-ratio: 4 / 5;
+                border-radius: 18px;
+            }
+            .panel-side {
+                flex-shrink: 0;
+                width: 100%;
+            }
+        }
+
+        /* 인앱 브라우저 등 세로 길이가 짧은 스마트폰 대응 */
+        @media (max-width: 940px) and (min-height: 550px) and (max-height: 675px) {
+            .palette-grid { max-height: 144px; gap: 4px; }
+            .palette-item-btn { min-height: 44px; padding: 3px 2px; }
+            .palette-svg-box { width: 24px; height: 24px; }
+            .palette-svg-icon { width: 23px !important; height: 23px !important; }
+            .country-cards-grid { max-height: 162px; }
+            .tree-thumb-stage { height: 70px; }
+            .tree-thumb-svg { width: 58px !important; height: 68px !important; }
+        }
+
+        /* 모바일 키보드 입력 중이거나 가로 모드일 때는 자연스러운 스크롤 허용 */
+        @media (max-width: 940px) and (max-height: 549px) {
+            .main-layout { padding: 4px 10px 20px; gap: 10px; }
+            #stage-wrapper { max-width: 240px; }
+        }
     </style>
 </head>
 <body>
@@ -904,20 +1263,20 @@
         </div>
 
         <nav id="step-nav" class="step-nav-bar" aria-label="단계 이동">
-            <button type="button" onclick="goToStep(1)" id="nav-step-1" class="step-tab-btn active">1. 트리 선택</button>
-            <button type="button" onclick="goToStep(2)" id="nav-step-2" class="step-tab-btn">2. 장식 &amp; 사진</button>
-            <button type="button" onclick="goToStep(3)" id="nav-step-3" class="step-tab-btn">3. 여행지 배경</button>
-            <button type="button" onclick="goToStep(4)" id="nav-step-4" class="step-tab-btn">✨ 완성 카드</button>
+            <button type="button" onclick="goToStep(1)" id="nav-step-1" class="step-tab-btn active"><span class="pc-only">1. 트리 선택</span><span class="mob-inline">1.트리</span></button>
+            <button type="button" onclick="goToStep(2)" id="nav-step-2" class="step-tab-btn"><span class="pc-only">2. 장식 &amp; 사진</span><span class="mob-inline">2.장식·사진</span></button>
+            <button type="button" onclick="goToStep(3)" id="nav-step-3" class="step-tab-btn"><span class="pc-only">3. 여행지 배경</span><span class="mob-inline">3.여행지</span></button>
+            <button type="button" onclick="goToStep(4)" id="nav-step-4" class="step-tab-btn">✨ 완성<span class="pc-only"> 카드</span></button>
         </nav>
 
         <div class="header-utils">
             <button type="button" onclick="openRawCodeModal()" class="util-btn code-accent">
                 <span>💻</span>
-                <span>코드 보기/복사</span>
+                <span>코드<span class="pc-only"> 보기/복사</span></span>
             </button>
             <button type="button" onclick="openShareModal()" class="util-btn share-accent">
                 <span>🤝</span>
-                <span>친구 공유</span>
+                <span><span class="pc-only">친구 </span>공유</span>
             </button>
             <button type="button" id="bgm-btn" onclick="toggleMusic()" class="util-btn">
                 <span id="bgm-icon">🔇</span>
@@ -1112,17 +1471,18 @@
                 </div>
 
                 <div class="mini-action-bar">
-                    <button type="button" onclick="undoOrnament()" class="mini-chip-btn">↩️ 실행 취소</button>
-                    <button type="button" onclick="randomDecorate()" class="mini-chip-btn gold-tint">🎲 랜덤 꾸미기</button>
+                    <button type="button" onclick="undoOrnament()" class="mini-chip-btn">↩️ <span class="pc-only">실행 </span>취소</button>
+                    <button type="button" onclick="randomDecorate()" class="mini-chip-btn gold-tint">🎲 랜덤<span class="pc-only"> 꾸미기</span></button>
                     <button type="button" onclick="clearAllDecorations()" class="mini-chip-btn rose-tint">🔄 초기화</button>
+                    <button type="button" onclick="toggleLightTwinkle()" id="twinkle-toggle-btn-mob" class="mini-chip-btn gold-tint mob-flex">✨ 반짝임</button>
                 </div>
 
                 <div class="cat-tabs-row">
-                    <button type="button" onclick="switchCategory('photo')" id="cat-photo" class="cat-tab">📸 내 사진 액자</button>
-                    <button type="button" onclick="switchCategory('topper')" id="cat-topper" class="cat-tab active">⭐ 꼭대기 토퍼</button>
-                    <button type="button" onclick="switchCategory('ornament')" id="cat-ornament" class="cat-tab">🔴 오너먼트 &amp; 참</button>
-                    <button type="button" onclick="switchCategory('lights')" id="cat-lights" class="cat-tab">✨ 전구 &amp; 가랜드</button>
-                    <button type="button" onclick="switchCategory('gift')" id="cat-gift" class="cat-tab">🎁 선물 &amp; 기차</button>
+                    <button type="button" onclick="switchCategory('photo')" id="cat-photo" class="cat-tab">📸 <span class="pc-only">내 사진 액자</span><span class="mob-inline">사진</span></button>
+                    <button type="button" onclick="switchCategory('topper')" id="cat-topper" class="cat-tab active">⭐ <span class="pc-only">꼭대기 토퍼</span><span class="mob-inline">토퍼</span></button>
+                    <button type="button" onclick="switchCategory('ornament')" id="cat-ornament" class="cat-tab">🔴 <span class="pc-only">오너먼트 &amp; 참</span><span class="mob-inline">장식</span></button>
+                    <button type="button" onclick="switchCategory('lights')" id="cat-lights" class="cat-tab">✨ <span class="pc-only">전구 &amp; 가랜드</span><span class="mob-inline">전구</span></button>
+                    <button type="button" onclick="switchCategory('gift')" id="cat-gift" class="cat-tab">🎁 <span class="pc-only">선물 &amp; 기차</span><span class="mob-inline">선물</span></button>
                 </div>
 
                 <input id="photo-upload-input" type="file" accept="image/*" multiple class="hidden-file-input" style="display:none;" onchange="handlePhotoFiles(this.files)" />
@@ -1130,18 +1490,18 @@
                 <div id="photo-controls-bar" class="photo-upload-box is-hidden">
                     <div class="photo-box-header">
                         <div>
-                            <h4>📸 사진첩에서 추억 사진 걸기</h4>
+                            <h4>📸 사진첩 추억 액자</h4>
                             <p>액자 모양을 고르고 사진을 선택하면 트리에 바로 걸려요!</p>
                         </div>
-                        <button type="button" onclick="triggerPhotoUpload()" class="gold-btn" style="padding:9px 14px; font-size:12px;">
-                            🖼️ 사진첩에서 고르기
+                        <button type="button" onclick="triggerPhotoUpload()" class="gold-btn" style="padding:7px 12px; font-size:11.5px;">
+                            🖼️ 사진 고르기
                         </button>
                     </div>
                     <div class="frame-selector-grid">
-                        <button type="button" onclick="selectPhotoFrameStyle('polaroid')" id="frame-btn-polaroid" class="frame-opt-btn active">🎞️ 폴라로이드</button>
-                        <button type="button" onclick="selectPhotoFrameStyle('gold_ball')" id="frame-btn-gold_ball" class="frame-opt-btn">🟡 황금 유리볼</button>
-                        <button type="button" onclick="selectPhotoFrameStyle('heart')" id="frame-btn-heart" class="frame-opt-btn">❤️ 하트 액자</button>
-                        <button type="button" onclick="selectPhotoFrameStyle('arch')" id="frame-btn-arch" class="frame-opt-btn">❄️ 눈꽃 창문</button>
+                        <button type="button" onclick="selectPhotoFrameStyle('polaroid')" id="frame-btn-polaroid" class="frame-opt-btn active">🎞️ 폴라<span class="pc-only">로이드</span></button>
+                        <button type="button" onclick="selectPhotoFrameStyle('gold_ball')" id="frame-btn-gold_ball" class="frame-opt-btn">🟡 유리볼</button>
+                        <button type="button" onclick="selectPhotoFrameStyle('heart')" id="frame-btn-heart" class="frame-opt-btn">❤️ 하트<span class="pc-only"> 액자</span></button>
+                        <button type="button" onclick="selectPhotoFrameStyle('arch')" id="frame-btn-arch" class="frame-opt-btn">❄️ 눈꽃<span class="pc-only"> 창문</span></button>
                     </div>
                 </div>
 
@@ -1301,6 +1661,9 @@
     <!-- 내 트리가 담긴 HTML 파일 공유용 데이터 슬롯 -->
     <script id="embedded-shared-tree" type="application/json"></script>
 
+    <!-- 모바일 & PC 드래그 프리뷰 고스트 아이콘 -->
+    <div id="drag-ghost" class="drag-ghost is-hidden" aria-hidden="true"></div>
+
     <!-- 토스트 알림 -->
     <div id="toast-msg">알림 메시지</div>
 
@@ -1326,6 +1689,16 @@
 
         let uidCounter = 1;
         let photoIdCounter = 1;
+        let justAddedUid = null;
+        let popClearTimer = null;
+
+        function markJustAdded(uid) {
+            justAddedUid = uid;
+            if (popClearTimer) clearTimeout(popClearTimer);
+            popClearTimer = setTimeout(() => {
+                justAddedUid = null;
+            }, 360);
+        }
 
         // =========================================================================
         // 2. 내 사진 액자 오너먼트 4종 SVG 렌더러
@@ -1950,6 +2323,7 @@
             const layer = document.getElementById('ornaments-layer');
             const selOverlay = document.getElementById('selection-overlay');
             const toolbar = document.getElementById('ornament-toolbar');
+            const countryPill = document.querySelector('.stage-country-badge');
 
             layer.innerHTML = state.items.map(item => {
                 let innerGraphic = '';
@@ -1961,12 +2335,13 @@
                     innerGraphic = def.svg;
                 }
                 const isSelected = state.selectedUid === item.uid && state.step !== 4;
+                const popClass = justAddedUid === item.uid ? 'ornament-pop-inner' : '';
                 return `
                     <g class="ornament-node ${isSelected ? 'ornament-selected' : ''}"
                        data-uid="${item.uid}"
                        transform="translate(${item.x.toFixed(1)}, ${item.y.toFixed(1)}) rotate(${item.rot}) scale(${item.scale})">
-                        <circle cx="0" cy="0" r="28" fill="transparent"/>
-                        ${innerGraphic}
+                        <circle cx="0" cy="0" r="36" fill="transparent"/>
+                        <g class="${popClass}">${innerGraphic}</g>
                     </g>
                 `;
             }).join('');
@@ -1979,10 +2354,17 @@
                     <circle cx="${selectedItem.x.toFixed(1)}" cy="${selectedItem.y.toFixed(1)}" r="${radius.toFixed(1)}"
                             fill="none" stroke="#fde047" stroke-width="2" stroke-dasharray="5 4"/>
                 `;
+                // 모바일에서는 상단 밤하늘에 편집 바를 띄워 트리와 선물상자를 절대 가리지 않게 처리
+                const isMobileView = window.innerWidth <= 940;
+                const placeAtTop = isMobileView ? (selectedItem.y >= 170) : (selectedItem.y > 500);
+                toolbar.classList.toggle('toolbar-top', placeAtTop);
                 toolbar.classList.remove('is-hidden');
+                if (countryPill) countryPill.style.opacity = placeAtTop ? '0' : '1';
             } else {
                 selOverlay.innerHTML = '';
                 toolbar.classList.add('is-hidden');
+                toolbar.classList.remove('toolbar-top');
+                if (countryPill) countryPill.style.opacity = '1';
             }
         }
 
@@ -2161,6 +2543,7 @@
             }
 
             renderOrnaments();
+            setTimeout(resizeFxCanvas, 30);
         }
 
         function switchCategory(cat) {
@@ -2269,10 +2652,21 @@
             };
             state.items.push(newItem);
             state.selectedUid = newItem.uid;
+            markJustAdded(newItem.uid);
             if (state.step !== 2) goToStep(2);
             renderOrnaments();
             playChimeNote(880);
             showToast('내 사진 액자가 트리에 걸렸어요! 드래그로 옮겨보세요 📸');
+        }
+
+        function updatePaletteTouchAction() {
+            const container = document.getElementById('palette-container');
+            if (!container) return;
+            requestAnimationFrame(() => {
+                // 한 화면에 모든 아이템이 다 보일 때는 스크롤 간섭 없이 트리로 바로 드래그 가능하게 설정
+                const hasOverflow = container.scrollHeight > container.clientHeight + 4;
+                container.style.touchAction = hasOverflow ? 'pan-y' : 'none';
+            });
         }
 
         function renderPalette() {
@@ -2281,7 +2675,7 @@
             if (state.activeCategory === 'photo') {
                 let html = `
                     <button type="button" onclick="triggerPhotoUpload()" class="palette-item-btn photo-add-card">
-                        <span style="font-size:24px;">➕</span>
+                        <span style="font-size:20px; line-height:1;">➕</span>
                         <span class="palette-item-label" style="color:#fef08a; font-weight:800;">사진첩 열기</span>
                     </button>
                 `;
@@ -2292,6 +2686,7 @@
                     </button>
                 `).join('');
                 container.innerHTML = html;
+                updatePaletteTouchAction();
                 return;
             }
 
@@ -2311,6 +2706,7 @@
                     </button>
                 `;
             }).join('');
+            updatePaletteTouchAction();
         }
 
         function addOrTogglePaletteItem(itemId, customPos = null) {
@@ -2358,6 +2754,7 @@
             };
             state.items.push(newItem);
             state.selectedUid = newItem.uid;
+            if (!customPos) markJustAdded(newItem.uid);
 
             if (state.step !== 2) goToStep(2);
             renderOrnaments();
@@ -2367,7 +2764,9 @@
         function toggleLightTwinkle() {
             state.twinkleOn = !state.twinkleOn;
             const btn = document.getElementById('twinkle-toggle-btn');
-            btn.textContent = state.twinkleOn ? '✨ 반짝임 ON' : '🌙 반짝임 OFF';
+            const mobBtn = document.getElementById('twinkle-toggle-btn-mob');
+            if (btn) btn.textContent = state.twinkleOn ? '✨ 반짝임 ON' : '🌙 반짝임 OFF';
+            if (mobBtn) mobBtn.textContent = state.twinkleOn ? '✨ 반짝임' : '🌙 꺼짐';
             renderGarlands();
         }
 
@@ -2408,6 +2807,45 @@
         // =========================================================================
         let dragSession = null;
 
+        function showDragGhost(itemId, clientX, clientY) {
+            const ghost = document.getElementById('drag-ghost');
+            if (!ghost) return;
+            const def = PALETTE_ITEMS.find(p => p.id === itemId);
+            if (!def) return;
+            if (ghost.dataset.itemId !== itemId) {
+                ghost.innerHTML = `<svg viewBox="-38 -38 76 76" width="48" height="48">${def.svg}</svg>`;
+                ghost.dataset.itemId = itemId;
+            }
+            ghost.style.transform = `translate3d(${clientX}px, ${clientY}px, 0)`;
+            ghost.classList.remove('is-hidden');
+        }
+
+        function hideDragGhost() {
+            const ghost = document.getElementById('drag-ghost');
+            if (!ghost) return;
+            ghost.classList.add('is-hidden');
+            ghost.innerHTML = '';
+            ghost.dataset.itemId = '';
+        }
+
+        function findNearestOrnamentAtPoint(pt) {
+            // 이미 선택된 장신구 근처를 터치하면 우선적으로 잡히도록 하여 모바일 미세 이동 편의성 강화
+            if (state.selectedUid !== null) {
+                const sel = state.items.find(i => i.uid === state.selectedUid);
+                if (sel && Math.hypot(sel.x - pt.x, sel.y - pt.y) <= 40 * Math.max(0.85, sel.scale)) {
+                    return sel;
+                }
+            }
+            for (let i = state.items.length - 1; i >= 0; i--) {
+                const it = state.items[i];
+                const hitRadius = 38 * Math.max(0.85, it.scale);
+                if (Math.hypot(it.x - pt.x, it.y - pt.y) <= hitRadius) {
+                    return it;
+                }
+            }
+            return null;
+        }
+
         function getSVGCoords(clientX, clientY) {
             const svg = document.getElementById('scene-svg');
             const rect = svg.getBoundingClientRect();
@@ -2431,11 +2869,15 @@
                 addOrTogglePaletteItem(itemId);
                 return;
             }
+            const container = document.getElementById('palette-container');
+            const canScroll = container && (container.scrollHeight > container.clientHeight + 4);
             dragSession = {
                 mode: 'from-palette',
                 itemId,
                 startX: e.clientX,
-                startY: e.clientY
+                startY: e.clientY,
+                canScroll,
+                cancelledAsScroll: false
             };
         }
 
@@ -2444,22 +2886,31 @@
 
             svg.addEventListener('pointerdown', (e) => {
                 if (state.step === 4) return;
+                const pt = getSVGCoords(e.clientX, e.clientY);
                 const node = e.target.closest('.ornament-node');
+                let item = null;
+
                 if (node) {
-                    e.preventDefault();
                     const uid = Number(node.getAttribute('data-uid'));
-                    const item = state.items.find(i => i.uid === uid);
-                    if (!item) return;
+                    item = state.items.find(i => i.uid === uid) || null;
+                }
+                if (!item) {
+                    item = findNearestOrnamentAtPoint(pt);
+                }
+
+                if (item) {
+                    e.preventDefault();
+                    try { svg.setPointerCapture(e.pointerId); } catch (_) {}
 
                     if (state.step !== 2) goToStep(2);
-                    state.selectedUid = uid;
+                    state.selectedUid = item.uid;
                     renderOrnaments();
 
-                    const pt = getSVGCoords(e.clientX, e.clientY);
                     saveHistory();
                     dragSession = {
                         mode: 'move-existing',
-                        uid,
+                        uid: item.uid,
+                        pointerId: e.pointerId,
                         offsetX: item.x - pt.x,
                         offsetY: item.y - pt.y
                     };
@@ -2473,16 +2924,32 @@
                 if (!dragSession) return;
 
                 if (dragSession.mode === 'from-palette') {
-                    const dist = Math.hypot(e.clientX - dragSession.startX, e.clientY - dragSession.startY);
-                    if (dist > 14 && isInsideStage(e.clientX, e.clientY)) {
-                        const pt = getSVGCoords(e.clientX, e.clientY);
-                        addOrTogglePaletteItem(dragSession.itemId, pt);
-                        dragSession = {
-                            mode: 'move-existing',
-                            uid: state.selectedUid,
-                            offsetX: 0,
-                            offsetY: 0
-                        };
+                    if (dragSession.cancelledAsScroll) return;
+                    const dx = e.clientX - dragSession.startX;
+                    const dy = e.clientY - dragSession.startY;
+                    const dist = Math.hypot(dx, dy);
+
+                    // 팔레트에 스크롤이 있는 환경에서 단순 목록 스크롤 제스처일 경우 오작동 배치 방지
+                    if (dragSession.canScroll && dist > 16 && !isInsideStage(e.clientX, e.clientY) && dy > -10) {
+                        dragSession.cancelledAsScroll = true;
+                        hideDragGhost();
+                        return;
+                    }
+
+                    if (dist > 10) {
+                        if (isInsideStage(e.clientX, e.clientY)) {
+                            hideDragGhost();
+                            const pt = getSVGCoords(e.clientX, e.clientY);
+                            addOrTogglePaletteItem(dragSession.itemId, pt);
+                            dragSession = {
+                                mode: 'move-existing',
+                                uid: state.selectedUid,
+                                offsetX: 0,
+                                offsetY: 0
+                            };
+                        } else {
+                            showDragGhost(dragSession.itemId, e.clientX, e.clientY);
+                        }
                     }
                 } else if (dragSession.mode === 'move-existing') {
                     e.preventDefault();
@@ -2497,13 +2964,19 @@
 
             window.addEventListener('pointerup', (e) => {
                 if (!dragSession) return;
-                if (dragSession.mode === 'from-palette') {
+                hideDragGhost();
+                if (dragSession.mode === 'from-palette' && !dragSession.cancelledAsScroll) {
                     if (isInsideStage(e.clientX, e.clientY)) {
                         addOrTogglePaletteItem(dragSession.itemId, getSVGCoords(e.clientX, e.clientY));
                     } else {
                         addOrTogglePaletteItem(dragSession.itemId);
                     }
                 }
+                dragSession = null;
+            });
+
+            window.addEventListener('pointercancel', () => {
+                hideDragGhost();
                 dragSession = null;
             });
         }
@@ -2981,15 +3454,20 @@
             const rawModal = document.getElementById('raw-code-modal');
             const rawTextarea = document.getElementById('raw-code-textarea');
             const toastEl = document.getElementById('toast-msg');
+            const countryPill = document.querySelector('.stage-country-badge');
 
             const wasShareOpen = !shareModal.classList.contains('is-hidden');
             const wasRawOpen = !rawModal.classList.contains('is-hidden');
             const prevRawVal = rawTextarea ? rawTextarea.value : '';
+            const prevPillOpacity = countryPill ? countryPill.style.opacity : '1';
 
+            hideDragGhost();
+            justAddedUid = null;
             embeddedScript.textContent = includeCurrentTree ? JSON.stringify(serializeTreePayload(true)) : '';
             shareModal.classList.add('is-hidden');
             rawModal.classList.add('is-hidden');
             toastEl.classList.remove('show');
+            if (countryPill) countryPill.style.opacity = '1';
             if (rawTextarea) {
                 rawTextarea.value = '';
                 rawTextarea.textContent = '';
@@ -2998,6 +3476,7 @@
             const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
 
             embeddedScript.textContent = prevEmbedded;
+            if (countryPill) countryPill.style.opacity = prevPillOpacity;
             if (rawTextarea) rawTextarea.value = prevRawVal;
             if (wasShareOpen) shareModal.classList.remove('is-hidden');
             if (wasRawOpen) rawModal.classList.remove('is-hidden');
@@ -3125,11 +3604,11 @@
             el.classList.add('show');
             if (toastTimeout) clearTimeout(toastTimeout);
             toastTimeout = setTimeout(() => {
-                el.classList.remove('show');
-            }, 2500);
-        }
-
-        window.addEventListener('resize', resizeFxCanvas);
+        window.addEventListener('resize', () => {
+            resizeFxCanvas();
+            updatePaletteTouchAction();
+            renderOrnaments();
+        });
 
         window.onload = function () {
             selectTreeType('green', true);
